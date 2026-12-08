@@ -11,7 +11,12 @@ import {
   Play,
   Square,
 } from 'lucide-react';
-import { CHAPTERS, getChapterParagraphs, type Chapter, type StoryMode } from '../data/chapters';
+import {
+  CHAPTERS,
+  getChapterParagraphs,
+  type Chapter,
+  type StoryMode,
+} from '../data/chapters';
 import { NztaSignHeader } from './NztaSignHeader';
 import { ResilientImage } from './ResilientImage';
 
@@ -19,12 +24,15 @@ export type PaperTheme = 'archival' | 'sepia' | 'night';
 export type FontScale = 'sm' | 'md' | 'lg';
 
 interface BookReaderProps {
+  bookNumber: 1 | 2;
+  chapters: Chapter[];
   chapter: Chapter;
   readChapters: number[];
   paperTheme: PaperTheme;
   fontScale: FontScale;
   storyMode: StoryMode;
   showImages: boolean;
+  onChangeBook: (book: 1 | 2) => void;
   onChangePaperTheme: (theme: PaperTheme) => void;
   onChangeFontScale: (scale: FontScale) => void;
   onSelectChapter: (chapterNum: number) => void;
@@ -45,23 +53,27 @@ const PAPER_SURFACE: Record<PaperTheme, string> = {
 };
 
 export function BookReader({
+  bookNumber,
+  chapters,
   chapter,
   readChapters,
   paperTheme,
   fontScale,
   storyMode,
   showImages,
+  onChangeBook,
   onChangePaperTheme,
   onChangeFontScale,
   onSelectChapter,
   onToggleRead,
   onOpenContents,
 }: BookReaderProps) {
+  const activeBookChapters = chapters.length > 0 ? chapters : CHAPTERS;
   const isRead = readChapters.includes(chapter.number);
-  const prevChapter = CHAPTERS.find((c) => c.number === chapter.number - 1);
-  const nextChapter = CHAPTERS.find((c) => c.number === chapter.number + 1);
-  const partChapters = CHAPTERS.filter((c) => c.part === chapter.part);
-  const progressPct = Math.round((chapter.number / CHAPTERS.length) * 100);
+  const prevChapter = activeBookChapters.find((c) => c.number === chapter.number - 1);
+  const nextChapter = activeBookChapters.find((c) => c.number === chapter.number + 1);
+  const partChapters = activeBookChapters.filter((c) => c.part === chapter.part);
+  const progressPct = Math.round((chapter.number / activeBookChapters.length) * 100);
   const activeParagraphs = getChapterParagraphs(chapter, storyMode);
 
   const speechSupported =
@@ -189,7 +201,7 @@ export function BookReader({
     }
   };
 
-  // Stop audio when changing chapters, story mode, or leaving the reader
+  // Stop audio when changing books, chapters, story mode, or leaving the reader
   useEffect(() => {
     stopSpeech();
     return () => {
@@ -198,7 +210,7 @@ export function BookReader({
         window.speechSynthesis.cancel();
       }
     };
-  }, [chapter.number, storyMode, stopSpeech]);
+  }, [bookNumber, chapter.number, storyMode, stopSpeech]);
 
   return (
     <div className={`${PAPER_SURFACE[paperTheme]} transition-colors duration-200 min-h-[calc(100vh-4.5rem)]`}>
@@ -213,7 +225,28 @@ export function BookReader({
       {/* Reader Utility Ribbon (below top bar, never cluttering the header) */}
       <div className="border-b border-stone-200/80 dark:border-stone-800 bg-black/[0.02] dark:bg-white/[0.02]">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0 flex-wrap">
+            <div
+              className="flex items-center gap-0.5 p-0.5 bg-stone-200/70 dark:bg-stone-800 rounded-md shrink-0"
+              role="group"
+              aria-label="Select book"
+            >
+              {([1, 2] as const).map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  onClick={() => onChangeBook(num)}
+                  className={`px-2.5 py-1.5 text-xs font-display font-semibold rounded transition-colors whitespace-nowrap ${
+                    bookNumber === num
+                      ? 'bg-[#00583A] text-white shadow-xs'
+                      : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                  }`}
+                >
+                  Book {num}
+                </button>
+              ))}
+            </div>
+
             <label htmlFor="chapter-select" className="sr-only">
               Select Chapter
             </label>
@@ -221,16 +254,16 @@ export function BookReader({
               id="chapter-select"
               value={chapter.number}
               onChange={(e) => onSelectChapter(Number(e.target.value))}
-              className="font-display text-xs sm:text-sm font-semibold bg-white/80 dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded-md px-3 py-2 text-stone-900 dark:text-stone-100 max-w-[260px] sm:max-w-xs truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00583A]"
+              className="font-display text-xs sm:text-sm font-semibold bg-white/80 dark:bg-stone-900 border border-stone-300 dark:border-stone-700 rounded-md px-3 py-2 text-stone-900 dark:text-stone-100 max-w-[230px] sm:max-w-xs truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00583A]"
             >
-              {CHAPTERS.map((ch) => (
+              {activeBookChapters.map((ch) => (
                 <option key={ch.number} value={ch.number}>
                   Ch. {String(ch.number).padStart(2, '0')} — {ch.title}
                 </option>
               ))}
             </select>
 
-            <span className="hidden md:inline font-display text-xs text-stone-500 dark:text-stone-400 tabular-nums whitespace-nowrap">
+            <span className="hidden lg:inline font-display text-xs text-stone-500 dark:text-stone-400 tabular-nums whitespace-nowrap">
               {chapter.readingTimeMinutes} min read · {chapter.part}
             </span>
           </div>
@@ -459,7 +492,7 @@ export function BookReader({
                   onClick={onOpenContents}
                   className="font-display text-xs font-semibold text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white underline-offset-4 hover:underline whitespace-nowrap"
                 >
-                  All 20 Chapters
+                  All {activeBookChapters.length} Chapters
                 </button>
               </div>
 
@@ -499,10 +532,10 @@ export function BookReader({
                 ) : (
                   <div className="p-4 rounded-lg border border-stone-200 dark:border-stone-800 sm:text-right">
                     <span className="font-display text-xs font-semibold uppercase tracking-wider text-[#00583A] dark:text-emerald-400">
-                      The End
+                      {bookNumber === 2 ? 'Chapters 1–10 Complete' : 'The End'}
                     </span>
                     <p className="font-display text-base font-bold mt-1">
-                      Back Safely in Ellery
+                      {bookNumber === 2 ? 'More Book 2 Chapters Coming Soon' : 'Back Safely in Ellery'}
                     </p>
                   </div>
                 )}

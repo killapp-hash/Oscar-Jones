@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { CHAPTERS, COVER_ILLUSTRATION, type StoryMode } from './data/chapters';
+import { BOOK2_CHAPTERS } from './data/book2Chapters';
 import { BookReader, type FontScale, type PaperTheme } from './components/BookReader';
 import { RouteMapView } from './components/RouteMapView';
 import { GalleryView } from './components/GalleryView';
@@ -20,8 +21,9 @@ import { ResilientImage } from './components/ResilientImage';
 import { generateBookPdf } from './utils/pdfGenerator';
 
 type ActiveView = 'cover' | 'contents' | 'reader' | 'map' | 'gallery' | 'author' | 'settings';
+type BookNumber = 1 | 2;
 
-const PARTS = [
+const BOOK1_PARTS = [
   'All Parts',
   'Part I · Ellery & Auckland',
   'Part II · The Lost Bus to Moonspire',
@@ -29,9 +31,23 @@ const PARTS = [
   'Part IV · The Seven-Day Return',
 ] as const;
 
+const BOOK2_PARTS = [
+  'All Parts',
+  'Part I · The Trapdoor Under Broadway',
+  'Part II · The Spiky Forest & The Maze',
+] as const;
+
 export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>('cover');
-  const [currentChapterNum, setCurrentChapterNum] = useState<number>(() => {
+  const [activeBook, setActiveBook] = useState<BookNumber>(() => {
+    try {
+      return localStorage.getItem('ellery_active_book') === '2' ? 2 : 1;
+    } catch {
+      return 1;
+    }
+  });
+
+  const [currentChapterBook1, setCurrentChapterBook1] = useState<number>(() => {
     try {
       const saved = localStorage.getItem('ellery_current_chapter');
       const parsed = saved ? Number(saved) : 1;
@@ -41,9 +57,28 @@ export default function App() {
     }
   });
 
-  const [readChapters, setReadChapters] = useState<number[]>(() => {
+  const [currentChapterBook2, setCurrentChapterBook2] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('ellery_book2_current_chapter');
+      const parsed = saved ? Number(saved) : 1;
+      return parsed >= 1 && parsed <= BOOK2_CHAPTERS.length ? parsed : 1;
+    } catch {
+      return 1;
+    }
+  });
+
+  const [readChaptersBook1, setReadChaptersBook1] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('ellery_read_chapters');
+      return saved ? (JSON.parse(saved) as number[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [readChaptersBook2, setReadChaptersBook2] = useState<number[]>(() => {
+    try {
+      const saved = localStorage.getItem('ellery_book2_read_chapters');
       return saved ? (JSON.parse(saved) as number[]) : [];
     } catch {
       return [];
@@ -87,7 +122,7 @@ export default function App() {
   });
 
   const [settingsUnlocked, setSettingsUnlocked] = useState<boolean>(false);
-  const [partFilter, setPartFilter] = useState<(typeof PARTS)[number]>('All Parts');
+  const [partFilter, setPartFilter] = useState<string>('All Parts');
   const [pdfState, setPdfState] = useState<{
     generating: boolean;
     status: string;
@@ -109,19 +144,43 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem('ellery_current_chapter', String(currentChapterNum));
+      localStorage.setItem('ellery_active_book', String(activeBook));
     } catch {
       // Ignore storage errors
     }
-  }, [currentChapterNum]);
+  }, [activeBook]);
 
   useEffect(() => {
     try {
-      localStorage.setItem('ellery_read_chapters', JSON.stringify(readChapters));
+      localStorage.setItem('ellery_current_chapter', String(currentChapterBook1));
     } catch {
       // Ignore storage errors
     }
-  }, [readChapters]);
+  }, [currentChapterBook1]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ellery_book2_current_chapter', String(currentChapterBook2));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [currentChapterBook2]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ellery_read_chapters', JSON.stringify(readChaptersBook1));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [readChaptersBook1]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ellery_book2_read_chapters', JSON.stringify(readChaptersBook2));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [readChaptersBook2]);
 
   useEffect(() => {
     try {
@@ -147,8 +206,22 @@ export default function App() {
     }
   }, [storyMode]);
 
-  const openChapter = (num: number) => {
-    setCurrentChapterNum(num);
+  const handleSwitchBook = (book: BookNumber) => {
+    setActiveBook(book);
+    setPartFilter('All Parts');
+  };
+
+  const openChapter = (num: number, bookOverride?: BookNumber) => {
+    const targetBook = bookOverride ?? activeBook;
+    if (bookOverride && bookOverride !== activeBook) {
+      setActiveBook(bookOverride);
+      setPartFilter('All Parts');
+    }
+    if (targetBook === 2) {
+      setCurrentChapterBook2(num);
+    } else {
+      setCurrentChapterBook1(num);
+    }
     setActiveView('reader');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -159,9 +232,15 @@ export default function App() {
   };
 
   const toggleReadChapter = (num: number) => {
-    setReadChapters((prev) =>
-      prev.includes(num) ? prev.filter((item) => item !== num) : [...prev, num],
-    );
+    if (activeBook === 2) {
+      setReadChaptersBook2((prev) =>
+        prev.includes(num) ? prev.filter((item) => item !== num) : [...prev, num],
+      );
+    } else {
+      setReadChaptersBook1((prev) =>
+        prev.includes(num) ? prev.filter((item) => item !== num) : [...prev, num],
+      );
+    }
   };
 
   const resetToDefaults = () => {
@@ -179,7 +258,7 @@ export default function App() {
         (_step, _total, status) => {
           setPdfState({ generating: true, status, error: null });
         },
-        { showImages, storyMode },
+        { showImages, storyMode, bookNumber: activeBook },
       );
       setPdfState({ generating: false, status: '', error: null });
     } catch {
@@ -191,14 +270,19 @@ export default function App() {
     }
   };
 
-  const activeChapter =
-    CHAPTERS.find((c) => c.number === currentChapterNum) ?? CHAPTERS[0];
+  const activeChapters = activeBook === 2 ? BOOK2_CHAPTERS : CHAPTERS;
+  const activeParts = activeBook === 2 ? BOOK2_PARTS : BOOK1_PARTS;
+  const currentChapterNum = activeBook === 2 ? currentChapterBook2 : currentChapterBook1;
+  const readChapters = activeBook === 2 ? readChaptersBook2 : readChaptersBook1;
 
-  const totalReadMinutes = CHAPTERS.reduce((sum, ch) => sum + ch.readingTimeMinutes, 0);
+  const activeChapter =
+    activeChapters.find((c) => c.number === currentChapterNum) ?? activeChapters[0];
+
+  const totalReadMinutes = activeChapters.reduce((sum, ch) => sum + ch.readingTimeMinutes, 0);
   const filteredChapters =
     partFilter === 'All Parts'
-      ? CHAPTERS
-      : CHAPTERS.filter((ch) => ch.part === partFilter);
+      ? activeChapters
+      : activeChapters.filter((ch) => ch.part === partFilter);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FBF9F5] dark:bg-[#141413] text-[#1C1917] dark:text-[#EAE6DF] transition-colors duration-200">
@@ -316,32 +400,78 @@ export default function App() {
                 {/* Left Column */}
                 <div className={`${showImages ? 'lg:col-span-7' : 'lg:col-span-12 max-w-3xl'} flex flex-col justify-between py-2`}>
                   <div>
-                    <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-4">
-                      {showImages ? 'Illustrated Edition' : 'Text-Only Edition'} · {storyMode === 'original' ? 'Original Story' : 'Edited Story'} · Chapters 1–20
-                    </p>
+                    {/* Book 1 / Book 2 Switcher */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                      <div
+                        className="inline-flex items-center gap-1 p-1 bg-stone-200/75 dark:bg-stone-800 rounded-lg"
+                        role="group"
+                        aria-label="Select book edition"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleSwitchBook(1)}
+                          className={`px-3.5 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                            activeBook === 1
+                              ? 'bg-[#00583A] text-white shadow-xs'
+                              : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                          }`}
+                        >
+                          Book 1 · Chapters 1–20
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSwitchBook(2)}
+                          className={`px-3.5 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                            activeBook === 2
+                              ? 'bg-[#00583A] text-white shadow-xs'
+                              : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                          }`}
+                        >
+                          Book 2 · Chapters 1–10
+                        </button>
+                      </div>
+
+                      <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400">
+                        {activeBook === 2
+                          ? 'Book 2 · Chapters 1–10'
+                          : `${showImages ? 'Illustrated Edition' : 'Text-Only Edition'} · ${storyMode === 'original' ? 'Original Story' : 'Edited Story'}`}
+                      </p>
+                    </div>
 
                     <div className="bg-[#00583A] text-white rounded-lg p-1.5 mb-6 max-w-xl">
                       <div className="border border-white/80 rounded-[5px] px-5 py-4 sm:px-6 sm:py-5">
                         <div className="flex items-center justify-between gap-2 text-xs font-display font-semibold tracking-[0.14em] uppercase text-white/80 mb-1.5 tabular-nums">
-                          <span>ELLERY TO NIGHTBRAMBLE</span>
-                          <span>20 CHAPTERS</span>
+                          <span>
+                            {activeBook === 2
+                              ? 'ANDER’S BOOKS TO THE SPIKY FOREST'
+                              : 'ELLERY TO NIGHTBRAMBLE'}
+                          </span>
+                          <span>
+                            {activeBook === 2 ? 'BOOK 2 · 10 CHAPTERS' : '20 CHAPTERS'}
+                          </span>
                         </div>
                         <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.08] [text-wrap:balance]">
-                          Oscar Jones
+                          {activeBook === 2 ? 'Oscar Jones · Book 2' : 'Oscar Jones'}
                         </h1>
                       </div>
                     </div>
 
                     <h2 className="font-display text-xl sm:text-2xl font-semibold text-stone-800 dark:text-stone-200 mb-5 [text-wrap:balance]">
-                      Oscar’s Seven-Day Journey from Quiet Broadway to Moonspire, Copperville &amp; Nightbramble
+                      {activeBook === 2
+                        ? 'The Secret Trapdoor Beneath Ander’s Books & The Spiky Forest Rescue'
+                        : 'Oscar’s Seven-Day Journey from Quiet Broadway to Moonspire, Copperville & Nightbramble'}
                     </h2>
 
                     <p className="font-serif text-base sm:text-lg leading-relaxed text-stone-700 dark:text-stone-300 max-w-prose mb-6">
-                      It starts as an ordinary Saturday road trip from little Ellery to Horizon by SkyCity in Auckland—complete with a three-hour roadworks traffic jam and a Southern Line loudspeaker running three stations ahead. Yet one agonising $60 LEGO dilemma at Westfield Newmarket sends eleven-year-old Oscar onto an unscheduled wizard bus, aboard a purple train bound for Moonspire, and all the way to the haunted cobblestones of Nightbramble before a friendly InterCity driver brings him home.
+                      {activeBook === 2
+                        ? 'A quiet Saturday walk to Ander’s Books leads Oscar past a creaky back-corner trapdoor, down five storeys of stone stairs, and through a glowing Blue Portal into peaceful Nightbramble. Over whipped-cream hot chocolate with the Nightbramble Police, Oscar takes on the lethal moving spikes of The Spiky Forest—researching, brewing, and hurling cyan splash-potion bottles before braving a wizard’s completely pointless maze on the way home.'
+                        : 'It starts as an ordinary Saturday road trip from little Ellery to Horizon by SkyCity in Auckland—complete with a three-hour roadworks traffic jam and a Southern Line loudspeaker running three stations ahead. Yet one agonising $60 LEGO dilemma at Westfield Newmarket sends eleven-year-old Oscar onto an unscheduled wizard bus, aboard a purple train bound for Moonspire, and all the way to the haunted cobblestones of Nightbramble before a friendly InterCity driver brings him home.'}
                     </p>
 
                     <p className="font-serif italic text-sm text-stone-500 dark:text-stone-400 mb-8">
-                      Complete 20-chapter edition with switchable Original Story and Edited New Zealand English text, {showImages ? 'eight story illustrations, ' : 'text-only mode active, '}and instant Raleway-titled PDF download.
+                      {activeBook === 2
+                        ? 'First 10 chapters of Book 2 published with British-accent Read Aloud mode and instant Raleway-titled PDF download.'
+                        : `Complete 20-chapter edition with switchable Original Story and Edited New Zealand English text, ${showImages ? 'eight story illustrations, ' : 'text-only mode active, '}and instant Raleway-titled PDF download.`}
                     </p>
                   </div>
 
@@ -354,7 +484,7 @@ export default function App() {
                       <BookOpen className="w-4 h-4" />
                       {currentChapterNum > 1
                         ? `Resume Chapter ${currentChapterNum}`
-                        : 'Start Reading Chapter 1'}
+                        : `Start Reading Book ${activeBook}`}
                       <ArrowRight className="w-4 h-4" />
                     </button>
 
@@ -364,7 +494,7 @@ export default function App() {
                       className="px-5 py-3 rounded-md border border-stone-300 dark:border-stone-700 hover:border-stone-500 font-display text-sm font-semibold text-stone-800 dark:text-stone-200 inline-flex items-center gap-2 transition-colors whitespace-nowrap"
                     >
                       <List className="w-4 h-4" />
-                      Browse All 20 Chapters
+                      Browse All {activeChapters.length} Chapters
                     </button>
 
                     <button
@@ -402,19 +532,19 @@ export default function App() {
               <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 border-y border-stone-200 dark:border-stone-800">
                 <div className="py-5 pr-4 lg:pr-6">
                   <p className="font-display text-xs uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
-                    Complete Story
+                    {activeBook === 2 ? 'Published So Far' : 'Complete Story'}
                   </p>
                   <p className="font-display text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">
-                    20 Chapters
+                    {activeChapters.length} Chapters
                   </p>
                 </div>
 
                 <div className="py-5 pl-4 lg:px-6 border-l border-stone-200 dark:border-stone-800">
                   <p className="font-display text-xs uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
-                    Illustrations
+                    {activeBook === 2 ? 'Series Volume' : 'Illustrations'}
                   </p>
                   <p className="font-display text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">
-                    8 Plates
+                    {activeBook === 2 ? 'Book 2' : '8 Plates'}
                   </p>
                 </div>
 
@@ -426,7 +556,7 @@ export default function App() {
                     ~{totalReadMinutes} Mins
                   </p>
                   <p className="font-serif text-xs text-stone-600 dark:text-stone-400 mt-0.5">
-                    {readChapters.length} of 20 chapters completed
+                    {readChapters.length} of {activeChapters.length} chapters completed
                   </p>
                 </div>
 
@@ -438,21 +568,21 @@ export default function App() {
                     Raleway + Serif
                   </p>
                   <p className="font-serif text-xs text-stone-600 dark:text-stone-400 mt-0.5">
-                    Illustrated A4 PDF ready to save
+                    Book {activeBook} A4 PDF ready to save
                   </p>
                 </div>
               </div>
             </section>
 
-            {/* Four-Part Story Arc Overview */}
+            {/* Story Arc Overview */}
             <section className="max-w-6xl mx-auto px-4 sm:px-8 pb-16">
               <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
                 <div>
                   <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-2">
-                    Four-Part Structure
+                    {activeBook === 2 ? 'Book 2 · Two-Part Opening Arc' : 'Four-Part Structure'}
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                    Explore the Journey
+                    {activeBook === 2 ? 'Explore Book 2 (Chapters 1–10)' : 'Explore the Journey'}
                   </h2>
                 </div>
                 <div className="flex items-center gap-4 font-display text-xs font-semibold">
@@ -476,8 +606,8 @@ export default function App() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {PARTS.slice(1).map((partName) => {
-                  const partList = CHAPTERS.filter((c) => c.part === partName);
+                {activeParts.slice(1).map((partName) => {
+                  const partList = activeChapters.filter((c) => c.part === partName);
                   const firstCh = partList[0];
                   const lastCh = partList[partList.length - 1];
                   return (
@@ -536,12 +666,44 @@ export default function App() {
         {activeView === 'contents' && (
           <section className="max-w-6xl mx-auto px-4 sm:px-8 py-12">
             <div className="border-b border-stone-200 dark:border-stone-800 pb-8 mb-8">
-              <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-3">
-                Table of Contents · Chapters 1–20
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+                <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400">
+                  Table of Contents · Book {activeBook} · Chapters 1–{activeChapters.length}
+                </p>
+
+                <div
+                  className="inline-flex items-center gap-1 p-1 bg-stone-200/70 dark:bg-stone-800 rounded-lg"
+                  role="group"
+                  aria-label="Select book contents"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchBook(1)}
+                    className={`px-3 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                      activeBook === 1
+                        ? 'bg-[#00583A] text-white shadow-xs'
+                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                    }`}
+                  >
+                    Book 1 (20)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchBook(2)}
+                    className={`px-3 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                      activeBook === 2
+                        ? 'bg-[#00583A] text-white shadow-xs'
+                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                    }`}
+                  >
+                    Book 2 (10)
+                  </button>
+                </div>
+              </div>
+
               <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                  Complete Chapter Directory
+                  {activeBook === 2 ? 'Book 2 Chapter Directory' : 'Complete Chapter Directory'}
                 </h2>
 
                 {/* Interactive Part Filter Tabs */}
@@ -550,9 +712,9 @@ export default function App() {
                   role="tablist"
                   aria-label="Filter chapters by part"
                 >
-                  {PARTS.map((part) => {
+                  {activeParts.map((part) => {
                     const shortLabel =
-                      part === 'All Parts' ? 'All (20)' : part.split(' · ')[0];
+                      part === 'All Parts' ? `All (${activeChapters.length})` : part.split(' · ')[0];
                     const active = partFilter === part;
                     return (
                       <button
@@ -640,15 +802,18 @@ export default function App() {
 
         {activeView === 'reader' && (
           <BookReader
+            bookNumber={activeBook}
+            chapters={activeChapters}
             chapter={activeChapter}
             readChapters={readChapters}
             paperTheme={paperTheme}
             fontScale={fontScale}
             storyMode={storyMode}
             showImages={showImages}
+            onChangeBook={handleSwitchBook}
             onChangePaperTheme={setPaperTheme}
             onChangeFontScale={setFontScale}
-            onSelectChapter={openChapter}
+            onSelectChapter={(num) => openChapter(num)}
             onToggleRead={toggleReadChapter}
             onOpenContents={() => navigateView('contents')}
           />
@@ -656,9 +821,9 @@ export default function App() {
 
         {activeView === 'map' && (
           <RouteMapView
-            currentChapter={currentChapterNum}
-            readChapters={readChapters}
-            onSelectChapter={openChapter}
+            currentChapter={currentChapterBook1}
+            readChapters={readChaptersBook1}
+            onSelectChapter={(num) => openChapter(num, 1)}
           />
         )}
 
@@ -666,7 +831,7 @@ export default function App() {
           <GalleryView
             showImages={showImages}
             onOpenSettings={() => navigateView('settings')}
-            onSelectChapter={openChapter}
+            onSelectChapter={(num) => openChapter(num, 1)}
           />
         )}
 
@@ -703,7 +868,7 @@ export default function App() {
           <div>
             <span className="font-bold text-stone-900 dark:text-stone-200">Oscar Jones</span>
             <span className="mx-2" aria-hidden="true">·</span>
-            <span>{storyMode === 'original' ? 'Original Story' : 'Edited Edition'} · {showImages ? 'Images On' : 'No Images'}</span>
+            <span>Book {activeBook} · {storyMode === 'original' ? 'Original Story' : 'Edited Edition'} · {showImages ? 'Images On' : 'No Images'}</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
             <button

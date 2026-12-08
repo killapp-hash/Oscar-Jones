@@ -682,16 +682,16 @@ export const CHAPTERS: Chapter[] = [
     signPlate: {
       badge: 'HARBOURFRONT',
       heading: 'Silvertide Harbour',
-      destination: 'CBD Hotel Room (|295 Woods)',
-      subDestination: 'Remaining Balance: |200 Woods',
+      destination: 'CBD Hotel Room (|65 Woods)',
+      subDestination: 'Remaining Balance: |430 Woods',
       distanceOrNote: 'Morning Plan: Nightbramble Tour',
       variant: 'night',
-      stops: ['City Centre Return', 'Silvertide Harbour Walk', 'Midnight Silver Sea', 'CBD Hotel (|295)'],
+      stops: ['City Centre Return', 'Silvertide Harbour Walk', 'Midnight Silver Sea', 'CBD Hotel (|65)'],
     },
     marginNotes: [
       {
         label: 'Night Lodgings',
-        text: 'Oscar spent |295 woods on a cosy CBD hotel room, leaving him |200 woods for the week ahead.',
+        text: 'Oscar spent |65 woods on a cosy CBD hotel room, leaving him |430 woods for the week ahead.',
       },
       {
         label: 'Next Morning',
@@ -702,14 +702,14 @@ export const CHAPTERS: Chapter[] = [
       'Back in the City Centre, Oscar stepped out of the station onto bustling streets that looked remarkably like an ordinary modern city—complete with traffic lights, red double-decker buses, and gleaming glass skyscrapers.',
       'Curious to stretch his legs, he wandered down toward Silvertide Harbour, wondering aloud why it carried such a poetic name.',
       'At dusk, the waterfront looked breathtaking. Yet as full night settled and the moon rose over the water, Oscar froze: the entire sea along the harbour turned pure, shimmering silver under the moonlight. It looked eerie enough to send a shiver straight down his spine, and he bolted straight back up the avenue to find somewhere safe to sleep.',
-      'To cut a long search short, Oscar booked a quiet, comfortable room at a modest hotel for |295 and fell fast asleep.',
+      'To cut a long search short, Oscar booked a quiet, comfortable room at a cheap hotel for |65 per night and fell fast asleep.',
       'The very next morning, feeling brave again in the daylight, he remembered the movie he had watched on the Purple Line and hurried back to the station to catch the Nightbramble tour.',
     ],
     originalParagraphs: [
       'Oscar arrived in the City Centre. Once he got outside, it was just an ordinary city, with traffic lights and double becker buses and high, modern buildings.',
       'So he decided to go to the Silvertide Harbour. Walking, he wondered why it was called the Silvertide Harbour.',
       'The harbour was beautiful; absolutely amazing. However, he noticed something weird. The sea turned silver under the moonlight. It was very strange, and Oscar was scared, so he ran to a hotel and asked if there was a room where he could sleep.',
-      'To make a long story short, Oscar booked a room at a different hotel for |295.',
+      'To make a long story short, Oscar booked a room at a different hotel for |65 per night.',
       'The next morning, he wanted to go to the Nightbramble movie tour, so he went to the train station so he could go to Nightbramble.',
     ],
   },
@@ -852,7 +852,7 @@ export const CHAPTERS: Chapter[] = [
       },
       {
         label: 'Souvenirs Packed',
-        text: 'Oscar checks his pockets: the |5 copper double-decker bus, |200 woods, and his brass Nightbramble badge.',
+        text: 'Oscar checks his pockets: the |5 copper double-decker bus, |430 woods, and his brass Nightbramble badge.',
       },
     ],
     paragraphs: [

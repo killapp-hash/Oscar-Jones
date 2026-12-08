@@ -85,7 +85,7 @@ const ROUTE_STOPS: RouteStop[] = [
     id: 'silvertide',
     name: 'Silvertide Harbour',
     realm: 'Magical Realm',
-    transport: 'CBD Hotel · |295 Woods',
+    transport: 'CBD Hotel · |65 Woods',
     chapterNum: 12,
     detail: 'Under moonlight the sea turns liquid silver, sending Oscar briskly indoors for the night.',
     icon: 'bus',
