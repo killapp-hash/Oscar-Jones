@@ -84,8 +84,14 @@ export function BookReader({
   const [speechStatus, setSpeechStatus] = useState<'idle' | 'playing' | 'paused'>('idle');
   const [spokenIndex, setSpokenIndex] = useState<number | null>(null);
   const [speechRate, setSpeechRate] = useState<number>(1);
+  const [speechNotice, setSpeechNotice] = useState<string | null>(null);
   const [, setVoicesLoaded] = useState<number>(0);
+
   const sessionRef = useRef<number>(0);
+  const spokenIndexRef = useRef<number>(0);
+  const isActiveSpeechRef = useRef<boolean>(false);
+  const utterancesRef = useRef<SpeechSynthesisUtterance[]>([]);
+  const restartTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!speechSupported) return;
@@ -96,24 +102,44 @@ export function BookReader({
     };
   }, [speechSupported]);
 
+  const clearRestartTimer = useCallback(() => {
+    if (restartTimerRef.current !== null) {
+      window.clearTimeout(restartTimerRef.current);
+      restartTimerRef.current = null;
+    }
+  }, []);
+
   const pickBritishVoice = useCallback((): SpeechSynthesisVoice | null => {
     if (!speechSupported) return null;
     const voices = window.speechSynthesis.getVoices();
     if (!voices.length) return null;
 
-    const britishVoices = voices.filter((v) => {
+    const isBritish = (v: SpeechSynthesisVoice) => {
       const lang = v.lang.replace('_', '-').toLowerCase();
       return lang.startsWith('en-gb') || /uk english|british/i.test(v.name);
-    });
+    };
 
-    if (britishVoices.length > 0) {
-      return (
-        britishVoices.find((v) => /natural|google|daniel|libby|sonia|ryan|kate|oliver|george|hazel|serena/i.test(v.name)) ??
-        britishVoices[0]
-      );
-    }
+    const pickBest = (list: SpeechSynthesisVoice[]) =>
+      list.find((v) =>
+        /natural|google|daniel|libby|sonia|ryan|kate|oliver|george|hazel|serena|martha|arthur/i.test(
+          v.name,
+        ),
+      ) ?? list[0];
+
+    // Prefer on-device local voices first so mobile browsers never stall on un-downloaded voices
+    const localBritish = voices.filter((v) => isBritish(v) && v.localService);
+    if (localBritish.length > 0) return pickBest(localBritish);
+
+    const anyBritish = voices.filter(isBritish);
+    if (anyBritish.length > 0) return pickBest(anyBritish);
 
     const fallbackLangs = ['en-nz', 'en-au', 'en'];
+    for (const lang of fallbackLangs) {
+      const localMatch = voices.find(
+        (v) => v.localService && v.lang.replace('_', '-').toLowerCase().startsWith(lang),
+      );
+      if (localMatch) return localMatch;
+    }
     for (const lang of fallbackLangs) {
       const match = voices.find((v) => v.lang.replace('_', '-').toLowerCase().startsWith(lang));
       if (match) return match;
@@ -121,96 +147,249 @@ export function BookReader({
     return null;
   }, [speechSupported]);
 
-  const stopSpeech = useCallback(() => {
-    sessionRef.current += 1;
-    if (speechSupported) {
-      window.speechSynthesis.cancel();
-    }
-    setSpeechStatus('idle');
-    setSpokenIndex(null);
-  }, [speechSupported]);
-
-  const speakQueueFrom = useCallback(
-    (startIndex: number, rate: number) => {
-      if (!speechSupported) return;
-      const items = [
-        `Chapter ${chapter.number}. ${chapter.title}.`,
-        ...activeParagraphs,
-      ];
-      // Map item 0 -> spokenIndex -1 (heading), item i+1 -> spokenIndex i
-      const safeStart = Math.max(0, Math.min(startIndex, items.length - 1));
-      const sessionId = ++sessionRef.current;
-
-      window.speechSynthesis.cancel();
-      setSpeechStatus('playing');
-
-      const voice = pickBritishVoice();
-
-      const speakItem = (queueIdx: number) => {
-        if (sessionRef.current !== sessionId) return;
-        if (queueIdx >= items.length) {
-          setSpeechStatus('idle');
-          setSpokenIndex(null);
-          return;
+  const buildQueueItems = useCallback(() => {
+    const items: { text: string; paragraphIdx: number }[] = [
+      { text: `Chapter ${chapter.number}. ${chapter.title}.`, paragraphIdx: -1 },
+    ];
+    activeParagraphs.forEach((paragraph, idx) => {
+      const trimmed = paragraph.trim();
+      if (!trimmed) return;
+      // Split very long paragraphs at sentence boundaries so mobile engines don't silently stall
+      if (trimmed.length <= 240) {
+        items.push({ text: trimmed, paragraphIdx: idx });
+      } else {
+        const sentences = trimmed.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g) ?? [trimmed];
+        let chunk = '';
+        for (const s of sentences) {
+          if (chunk && chunk.length + s.length > 240) {
+            items.push({ text: chunk.trim(), paragraphIdx: idx });
+            chunk = s;
+          } else {
+            chunk += s;
+          }
         }
+        if (chunk.trim()) {
+          items.push({ text: chunk.trim(), paragraphIdx: idx });
+        }
+      }
+    });
+    return items;
+  }, [chapter.number, chapter.title, activeParagraphs]);
 
-        setSpokenIndex(queueIdx - 1);
-        const utterance = new SpeechSynthesisUtterance(items[queueIdx]);
+  const stopSpeech = useCallback(
+    (forceCancel = false) => {
+      clearRestartTimer();
+      sessionRef.current += 1;
+      utterancesRef.current = [];
+      if (
+        speechSupported &&
+        (forceCancel || isActiveSpeechRef.current || window.speechSynthesis.speaking || window.speechSynthesis.pending)
+      ) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          // Ignore mobile cancel errors
+        }
+      }
+      isActiveSpeechRef.current = false;
+      spokenIndexRef.current = 0;
+      setSpeechStatus('idle');
+      setSpokenIndex(null);
+      setSpeechNotice(null);
+    },
+    [speechSupported, clearRestartTimer],
+  );
+
+  const enqueueSpeech = useCallback(
+    (startParagraphIdx: number, rate: number, useExplicitVoice: boolean) => {
+      if (!speechSupported) {
+        setSpeechNotice('Read Aloud is not supported in this browser. Try opening in Safari or Chrome.');
+        return;
+      }
+
+      const items = buildQueueItems();
+      const startQueuePos = Math.max(
+        0,
+        items.findIndex((item) => item.paragraphIdx >= startParagraphIdx),
+      );
+      const safeStart = startQueuePos >= 0 ? startQueuePos : 0;
+
+      const sessionId = ++sessionRef.current;
+      const synth = window.speechSynthesis;
+      const voice = useExplicitVoice ? pickBritishVoice() : null;
+      const created: SpeechSynthesisUtterance[] = [];
+      let retriedWithoutVoice = false;
+
+      if (synth.paused) {
+        try {
+          synth.resume();
+        } catch {
+          // Ignore resume errors
+        }
+      }
+
+      setSpeechNotice(null);
+      setSpeechStatus('playing');
+      isActiveSpeechRef.current = true;
+      spokenIndexRef.current = items[safeStart].paragraphIdx;
+      setSpokenIndex(items[safeStart].paragraphIdx);
+
+      // Queue all utterances synchronously inside the user gesture so iOS/Android
+      // continue playing automatically from paragraph to paragraph without losing activation.
+      for (let i = safeStart; i < items.length; i++) {
+        const entry = items[i];
+        const utterance = new SpeechSynthesisUtterance(entry.text);
         utterance.rate = rate;
+        utterance.pitch = 1;
+        utterance.volume = 1;
         utterance.lang = voice?.lang || 'en-GB';
         if (voice) utterance.voice = voice;
 
+        const isLast = i === items.length - 1;
+
+        utterance.onstart = () => {
+          if (sessionRef.current !== sessionId) return;
+          spokenIndexRef.current = entry.paragraphIdx;
+          setSpokenIndex(entry.paragraphIdx);
+          setSpeechStatus('playing');
+          setSpeechNotice(null);
+        };
+
         utterance.onend = () => {
           if (sessionRef.current !== sessionId) return;
-          speakItem(queueIdx + 1);
+          if (isLast) {
+            isActiveSpeechRef.current = false;
+            utterancesRef.current = [];
+            spokenIndexRef.current = 0;
+            setSpeechStatus('idle');
+            setSpokenIndex(null);
+          }
         };
 
-        utterance.onerror = () => {
+        utterance.onerror = (event) => {
           if (sessionRef.current !== sessionId) return;
+          const err = event.error;
+          if (err === 'canceled' || err === 'interrupted') return;
+
+          // If a specific voice fails on mobile, retry once using the phone's default voice
+          if (useExplicitVoice && voice && !retriedWithoutVoice) {
+            retriedWithoutVoice = true;
+            try {
+              synth.cancel();
+            } catch {
+              // Ignore
+            }
+            clearRestartTimer();
+            restartTimerRef.current = window.setTimeout(() => {
+              if (sessionRef.current === sessionId) {
+                enqueueSpeech(entry.paragraphIdx, rate, false);
+              }
+            }, 80);
+            return;
+          }
+
+          isActiveSpeechRef.current = false;
+          utterancesRef.current = [];
           setSpeechStatus('idle');
-          setSpokenIndex(null);
+          setSpeechNotice(
+            'Audio could not start on this device. Make sure Silent Mode is off and try opening in Safari or Chrome.',
+          );
         };
 
-        window.speechSynthesis.speak(utterance);
-      };
+        created.push(utterance);
+        synth.speak(utterance);
+      }
 
-      speakItem(safeStart);
+      utterancesRef.current = created;
     },
-    [speechSupported, chapter.number, chapter.title, activeParagraphs, pickBritishVoice],
+    [speechSupported, buildQueueItems, pickBritishVoice, clearRestartTimer],
   );
 
   const handleTogglePlayPause = () => {
-    if (!speechSupported) return;
+    if (!speechSupported) {
+      setSpeechNotice('Read Aloud is not supported in this browser. Try opening in Safari or Chrome.');
+      return;
+    }
+
+    clearRestartTimer();
+
     if (speechStatus === 'playing') {
       sessionRef.current += 1;
-      window.speechSynthesis.cancel();
+      utterancesRef.current = [];
+      isActiveSpeechRef.current = false;
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore
+      }
       setSpeechStatus('paused');
     } else if (speechStatus === 'paused') {
-      const resumeQueueIndex = spokenIndex !== null ? spokenIndex + 1 : 0;
-      speakQueueFrom(resumeQueueIndex, speechRate);
+      // Do NOT call cancel() before speak() here — mobile Safari/Chrome drop the new utterance if cancelled immediately
+      const resumeIdx = spokenIndexRef.current ?? -1;
+      enqueueSpeech(resumeIdx, speechRate, true);
     } else {
-      speakQueueFrom(0, speechRate);
+      // Only cancel if something stale is genuinely still active
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          // Ignore
+        }
+        restartTimerRef.current = window.setTimeout(() => {
+          enqueueSpeech(-1, speechRate, true);
+        }, 80);
+      } else {
+        enqueueSpeech(-1, speechRate, true);
+      }
     }
   };
 
   const handleChangeRate = (nextRate: number) => {
     setSpeechRate(nextRate);
     if (speechStatus === 'playing') {
-      const currentQueueIndex = spokenIndex !== null ? spokenIndex + 1 : 0;
-      speakQueueFrom(currentQueueIndex, nextRate);
+      clearRestartTimer();
+      const resumeIdx = spokenIndexRef.current ?? -1;
+      sessionRef.current += 1;
+      utterancesRef.current = [];
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore
+      }
+      restartTimerRef.current = window.setTimeout(() => {
+        enqueueSpeech(resumeIdx, nextRate, true);
+      }, 80);
     }
   };
 
-  // Stop audio when changing books, chapters, story mode, or leaving the reader
+  // Stop active audio only when changing books, chapters, story mode, or unmounting (never cancel on fresh mount)
+  const prevChapterKeyRef = useRef<string>(`${bookNumber}-${chapter.number}-${storyMode}`);
   useEffect(() => {
-    stopSpeech();
+    const key = `${bookNumber}-${chapter.number}-${storyMode}`;
+    if (prevChapterKeyRef.current !== key) {
+      prevChapterKeyRef.current = key;
+      stopSpeech(false);
+    }
+  }, [bookNumber, chapter.number, storyMode, stopSpeech]);
+
+  useEffect(() => {
     return () => {
+      clearRestartTimer();
       sessionRef.current += 1;
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+      utterancesRef.current = [];
+      if (
+        isActiveSpeechRef.current &&
+        typeof window !== 'undefined' &&
+        'speechSynthesis' in window
+      ) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {
+          // Ignore
+        }
       }
     };
-  }, [bookNumber, chapter.number, storyMode, stopSpeech]);
+  }, [clearRestartTimer]);
 
   return (
     <div className={`${PAPER_SURFACE[paperTheme]} transition-colors duration-200 min-h-[calc(100vh-4.5rem)]`}>
@@ -331,7 +510,7 @@ export function BookReader({
                 {speechStatus !== 'idle' && (
                   <button
                     type="button"
-                    onClick={stopSpeech}
+                    onClick={() => stopSpeech(true)}
                     aria-label="Stop reading aloud"
                     title="Stop"
                     className="p-1.5 rounded text-stone-700 dark:text-stone-200 hover:bg-white/70 dark:hover:bg-stone-700 transition-colors"
@@ -409,6 +588,13 @@ export function BookReader({
             </div>
           </div>
         </div>
+        {speechNotice && (
+          <div className="border-t border-amber-300/60 dark:border-amber-700/60 bg-amber-50/90 dark:bg-amber-950/40 px-4 sm:px-8 py-2">
+            <p className="max-w-6xl mx-auto font-display text-xs text-amber-900 dark:text-amber-200">
+              {speechNotice}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* Asymmetric 70 / 30 Editorial Reading Layout */}
