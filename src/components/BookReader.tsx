@@ -718,10 +718,10 @@ export function BookReader({
                 ) : (
                   <div className="p-4 rounded-lg border border-stone-200 dark:border-stone-800 sm:text-right">
                     <span className="font-display text-xs font-semibold uppercase tracking-wider text-[#00583A] dark:text-emerald-400">
-                      {bookNumber === 2 ? 'Chapters 1–10 Complete' : 'The End'}
+                      {bookNumber === 2 ? 'The End · Book 2' : 'The End'}
                     </span>
                     <p className="font-display text-base font-bold mt-1">
-                      {bookNumber === 2 ? 'More Book 2 Chapters Coming Soon' : 'Back Safely in Ellery'}
+                      {bookNumber === 2 ? 'Merry Christmas from Ellery' : 'Back Safely in Ellery'}
                     </p>
                   </div>
                 )}

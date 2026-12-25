@@ -35,6 +35,8 @@ const BOOK2_PARTS = [
   'All Parts',
   'Part I · The Trapdoor Under Broadway',
   'Part II · The Spiky Forest & The Maze',
+  'Part III · Christmas on Broadway',
+  'Part IV · Christmas Eve & Morning',
 ] as const;
 
 export default function App() {
@@ -427,13 +429,13 @@ export default function App() {
                               : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
                           }`}
                         >
-                          Book 2 · Chapters 1–10
+                          Book 2 · Chapters 1–{BOOK2_CHAPTERS.length}
                         </button>
                       </div>
 
                       <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400">
                         {activeBook === 2
-                          ? 'Book 2 · Chapters 1–10'
+                          ? `Book 2 · Chapters 1–${BOOK2_CHAPTERS.length}`
                           : `${showImages ? 'Illustrated Edition' : 'Text-Only Edition'} · ${storyMode === 'original' ? 'Original Story' : 'Edited Story'}`}
                       </p>
                     </div>
@@ -443,11 +445,11 @@ export default function App() {
                         <div className="flex items-center justify-between gap-2 text-xs font-display font-semibold tracking-[0.14em] uppercase text-white/80 mb-1.5 tabular-nums">
                           <span>
                             {activeBook === 2
-                              ? 'ANDER’S BOOKS TO THE SPIKY FOREST'
+                              ? 'NIGHTBRAMBLE TO CHRISTMAS ON BROADWAY'
                               : 'ELLERY TO NIGHTBRAMBLE'}
                           </span>
                           <span>
-                            {activeBook === 2 ? 'BOOK 2 · 10 CHAPTERS' : '20 CHAPTERS'}
+                            {activeBook === 2 ? `BOOK 2 · ${BOOK2_CHAPTERS.length} CHAPTERS` : '20 CHAPTERS'}
                           </span>
                         </div>
                         <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.08] [text-wrap:balance]">
@@ -458,19 +460,19 @@ export default function App() {
 
                     <h2 className="font-display text-xl sm:text-2xl font-semibold text-stone-800 dark:text-stone-200 mb-5 [text-wrap:balance]">
                       {activeBook === 2
-                        ? 'The Secret Trapdoor Beneath Ander’s Books & The Spiky Forest Rescue'
+                        ? 'The Spiky Forest Rescue & An Ellery Broadway Christmas'
                         : 'Oscar’s Seven-Day Journey from Quiet Broadway to Moonspire, Copperville & Nightbramble'}
                     </h2>
 
                     <p className="font-serif text-base sm:text-lg leading-relaxed text-stone-700 dark:text-stone-300 max-w-prose mb-6">
                       {activeBook === 2
-                        ? 'A quiet Saturday walk to Ander’s Books leads Oscar past a creaky back-corner trapdoor, down five storeys of stone stairs, and through a glowing Blue Portal into peaceful Nightbramble. Over whipped-cream hot chocolate with the Nightbramble Police, Oscar takes on the lethal moving spikes of The Spiky Forest—researching, brewing, and hurling cyan splash-potion bottles before braving a wizard’s completely pointless maze on the way home.'
+                        ? 'A quiet walk to Ander’s Books leads Oscar down a secret trapdoor into Nightbramble, where he brews and throws cyan potion bottles to save The Spiky Forest before escaping a wizard’s pointless maze. Back home in Ellery, December brings a decorated pine tree, a very naughty elf, Broadway’s glowing Christmas street party, a dazzling fire show, a night parade, and an unforgettable Christmas morning.'
                         : 'It starts as an ordinary Saturday road trip from little Ellery to Horizon by SkyCity in Auckland—complete with a three-hour roadworks traffic jam and a Southern Line loudspeaker running three stations ahead. Yet one agonising $60 LEGO dilemma at Westfield Newmarket sends eleven-year-old Oscar onto an unscheduled wizard bus, aboard a purple train bound for Moonspire, and all the way to the haunted cobblestones of Nightbramble before a friendly InterCity driver brings him home.'}
                     </p>
 
                     <p className="font-serif italic text-sm text-stone-500 dark:text-stone-400 mb-8">
                       {activeBook === 2
-                        ? 'First 10 chapters of Book 2 published with British-accent Read Aloud mode and instant Raleway-titled PDF download.'
+                        ? `Complete ${BOOK2_CHAPTERS.length}-chapter edition of Book 2 with British-accent Read Aloud mode and instant Raleway-titled PDF download.`
                         : `Complete 20-chapter edition with switchable Original Story and Edited New Zealand English text, ${showImages ? 'eight story illustrations, ' : 'text-only mode active, '}and instant Raleway-titled PDF download.`}
                     </p>
                   </div>
@@ -532,7 +534,7 @@ export default function App() {
               <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 border-y border-stone-200 dark:border-stone-800">
                 <div className="py-5 pr-4 lg:pr-6">
                   <p className="font-display text-xs uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
-                    {activeBook === 2 ? 'Published So Far' : 'Complete Story'}
+                    Complete Story
                   </p>
                   <p className="font-display text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">
                     {activeChapters.length} Chapters
@@ -579,10 +581,10 @@ export default function App() {
               <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
                 <div>
                   <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-2">
-                    {activeBook === 2 ? 'Book 2 · Two-Part Opening Arc' : 'Four-Part Structure'}
+                    {activeBook === 2 ? 'Book 2 · Four-Part Adventure & Christmas Arc' : 'Four-Part Structure'}
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                    {activeBook === 2 ? 'Explore Book 2 (Chapters 1–10)' : 'Explore the Journey'}
+                    {activeBook === 2 ? `Explore Book 2 (Chapters 1–${BOOK2_CHAPTERS.length})` : 'Explore the Journey'}
                   </h2>
                 </div>
                 <div className="flex items-center gap-4 font-display text-xs font-semibold">
@@ -696,7 +698,7 @@ export default function App() {
                         : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                     }`}
                   >
-                    Book 2 (10)
+                    Book 2 ({BOOK2_CHAPTERS.length})
                   </button>
                 </div>
               </div>

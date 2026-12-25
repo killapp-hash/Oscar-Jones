@@ -121,7 +121,7 @@ function renderRalewayCoverHeader(bookNumber: 1 | 2): string {
   ctx.textAlign = 'center';
   ctx.fillText(
     bookNumber === 2
-      ? 'BOOK 2  ·  CHAPTERS 1–10'
+      ? 'BOOK 2  ·  CHAPTERS 1–20'
       : 'ILLUSTRATED NEW ZEALAND EDITION  ·  CHAPTERS 1–20',
     w / 2,
     30,
@@ -135,7 +135,7 @@ function renderRalewayCoverHeader(bookNumber: 1 | 2): string {
   ctx.font = '500 13px "Raleway", sans-serif';
   ctx.fillText(
     bookNumber === 2
-      ? 'Under Ander’s Books to Nightbramble & The Spiky Forest'
+      ? 'The Spiky Forest Rescue & An Ellery Broadway Christmas'
       : 'From Ellery & Auckland to Moonspire, Copperville & Nightbramble',
     w / 2,
     95,
@@ -231,7 +231,7 @@ export async function generateBookPdf(
 
   const editionLabel =
     bookNumber === 2
-      ? 'Book 2 · Chapters 1-10'
+      ? 'Book 2 · Chapters 1-20'
       : storyMode === 'original'
         ? 'Original Story Edition (Chapters 1-12 Original · Chapters 13-20 Continuation)'
         : 'Edited Edition · Grammar & Punctuation Revised in New Zealand English';
@@ -374,7 +374,7 @@ export async function generateBookPdf(
   onProgress?.(totalSteps, totalSteps, 'Saving PDF...');
   doc.save(
     bookNumber === 2
-      ? 'Oscar-Jones-Book-2-Chapters-1-10.pdf'
+      ? 'Oscar-Jones-Book-2-Chapters-1-20.pdf'
       : 'Oscar-Jones-Chapters-1-20.pdf',
   );
 }
