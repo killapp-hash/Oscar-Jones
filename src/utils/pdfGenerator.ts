@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import { CHAPTERS, COVER_ILLUSTRATION, getChapterParagraphs, type StoryMode } from '../data/chapters';
 import { BOOK2_CHAPTERS } from '../data/book2Chapters';
+import { BOOK3_CHAPTERS } from '../data/book3Chapters';
 
 interface LoadedImage {
   dataUrl: string;
@@ -95,7 +96,7 @@ function renderRalewayHeaderBanner(
   return canvas.toDataURL('image/png');
 }
 
-function renderRalewayCoverHeader(bookNumber: 1 | 2): string {
+function renderRalewayCoverHeader(bookNumber: 1 | 2 | 3): string {
   const scale = 3;
   const w = 520;
   const h = 116;
@@ -120,23 +121,35 @@ function renderRalewayCoverHeader(bookNumber: 1 | 2): string {
   ctx.font = '600 11px "Raleway", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText(
-    bookNumber === 2
-      ? 'BOOK 2  ·  CHAPTERS 1–20'
-      : 'ILLUSTRATED NEW ZEALAND EDITION  ·  CHAPTERS 1–20',
+    bookNumber === 3
+      ? 'BOOK 3 PREVIEW  ·  CHAPTERS 1–4 OF 20'
+      : bookNumber === 2
+        ? 'BOOK 2  ·  CHAPTERS 1–20'
+        : 'ILLUSTRATED NEW ZEALAND EDITION  ·  CHAPTERS 1–20',
     w / 2,
     30,
   );
 
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '800 30px "Raleway", sans-serif';
-  ctx.fillText(bookNumber === 2 ? 'OSCAR JONES · BOOK 2' : 'OSCAR JONES', w / 2, 68);
+  ctx.fillText(
+    bookNumber === 3
+      ? 'OSCAR JONES · BOOK 3'
+      : bookNumber === 2
+        ? 'OSCAR JONES · BOOK 2'
+        : 'OSCAR JONES',
+    w / 2,
+    68,
+  );
 
   ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
   ctx.font = '500 13px "Raleway", sans-serif';
   ctx.fillText(
-    bookNumber === 2
-      ? 'The Spiky Forest Rescue & An Ellery Broadway Christmas'
-      : 'From Ellery & Auckland to Moonspire, Copperville & Nightbramble',
+    bookNumber === 3
+      ? 'New Year’s Eve on Broadway & 2027 Preview (First 4 of 20 Chapters)'
+      : bookNumber === 2
+        ? 'The Spiky Forest Rescue & An Ellery Broadway Christmas'
+        : 'From Ellery & Auckland to Moonspire, Copperville & Nightbramble',
     w / 2,
     95,
   );
@@ -148,7 +161,7 @@ function renderRalewayCoverHeader(bookNumber: 1 | 2): string {
 export interface PdfOptions {
   showImages?: boolean;
   storyMode?: StoryMode;
-  bookNumber?: 1 | 2;
+  bookNumber?: 1 | 2 | 3;
 }
 
 export async function generateBookPdf(
@@ -157,9 +170,14 @@ export async function generateBookPdf(
 ): Promise<void> {
   const showImages = options.showImages ?? true;
   const storyMode: StoryMode = options.storyMode ?? 'original';
-  const bookNumber: 1 | 2 = options.bookNumber ?? 1;
-  const bookChapters = bookNumber === 2 ? BOOK2_CHAPTERS : CHAPTERS;
-  const hasBookImages = showImages && bookNumber === 1;
+  const bookNumber: 1 | 2 | 3 = options.bookNumber ?? 1;
+  const bookChapters =
+    bookNumber === 3 ? BOOK3_CHAPTERS : bookNumber === 2 ? BOOK2_CHAPTERS : CHAPTERS;
+  const hasBookImages = showImages && bookNumber !== 3;
+  const coverImageSrc =
+    bookNumber === 2
+      ? BOOK2_CHAPTERS.find((ch) => ch.illustration)?.illustration?.src ?? COVER_ILLUSTRATION.src
+      : COVER_ILLUSTRATION.src;
 
   if (document.fonts && document.fonts.ready) {
     await document.fonts.ready;
@@ -188,7 +206,7 @@ export async function generateBookPdf(
   // Preload unique illustrations only when images are enabled
   const imageCache = new Map<string, LoadedImage>();
   if (hasBookImages) {
-    const imagePaths = new Set<string>([COVER_ILLUSTRATION.src]);
+    const imagePaths = new Set<string>([coverImageSrc]);
     bookChapters.forEach((ch) => {
       if (ch.illustration) imagePaths.add(ch.illustration.src);
     });
@@ -217,9 +235,9 @@ export async function generateBookPdf(
   );
 
   if (hasBookImages) {
-    const coverImg = imageCache.get(COVER_ILLUSTRATION.src);
+    const coverImg = imageCache.get(coverImageSrc);
     if (coverImg) {
-      const maxImgW = 330;
+      const maxImgW = bookNumber === 2 ? 420 : 330;
       const imgH = (maxImgW * coverImg.height) / coverImg.width;
       const imgX = (pageWidth - maxImgW) / 2;
       doc.setDrawColor(214, 206, 190);
@@ -230,11 +248,13 @@ export async function generateBookPdf(
   }
 
   const editionLabel =
-    bookNumber === 2
-      ? 'Book 2 · Chapters 1-20'
-      : storyMode === 'original'
-        ? 'Original Story Edition (Chapters 1-12 Original · Chapters 13-20 Continuation)'
-        : 'Edited Edition · Grammar & Punctuation Revised in New Zealand English';
+    bookNumber === 3
+      ? 'Book 3 Preview · First 4 of 20 Chapters (Planned Release: January)'
+      : bookNumber === 2
+        ? 'Book 2 · Chapters 1-20'
+        : storyMode === 'original'
+          ? 'Original Story Edition (Chapters 1-12 Original · Chapters 13-20 Continuation)'
+          : 'Edited Edition · Grammar & Punctuation Revised in New Zealand English';
 
   doc.setFont('times', 'italic');
   doc.setFontSize(10);
@@ -296,7 +316,15 @@ export async function generateBookPdf(
     doc.setFont('times', 'italic');
     doc.setFontSize(8.5);
     doc.setTextColor(120, 113, 108);
-    doc.text(bookNumber === 2 ? 'Oscar Jones · Book 2' : 'Oscar Jones', marginX, 34);
+    doc.text(
+      bookNumber === 3
+        ? 'Oscar Jones · Book 3 Preview'
+        : bookNumber === 2
+          ? 'Oscar Jones · Book 2'
+          : 'Oscar Jones',
+      marginX,
+      34,
+    );
     doc.text(`Chapter ${chNum} · ${sanitizeForPdfTimes(chTitle)}`, pageWidth - marginX, 34, { align: 'right' });
     doc.setDrawColor(225, 220, 210);
     doc.line(marginX, 40, pageWidth - marginX, 40);
@@ -373,8 +401,10 @@ export async function generateBookPdf(
 
   onProgress?.(totalSteps, totalSteps, 'Saving PDF...');
   doc.save(
-    bookNumber === 2
-      ? 'Oscar-Jones-Book-2-Chapters-1-20.pdf'
-      : 'Oscar-Jones-Chapters-1-20.pdf',
+    bookNumber === 3
+      ? 'Oscar-Jones-Book-3-Preview-Chapters-1-4.pdf'
+      : bookNumber === 2
+        ? 'Oscar-Jones-Book-2-Chapters-1-20.pdf'
+        : 'Oscar-Jones-Chapters-1-20.pdf',
   );
 }

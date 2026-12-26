@@ -12,6 +12,17 @@ import {
 } from 'lucide-react';
 import { CHAPTERS, COVER_ILLUSTRATION, type StoryMode } from './data/chapters';
 import { BOOK2_CHAPTERS } from './data/book2Chapters';
+import { BOOK3_CHAPTERS } from './data/book3Chapters';
+import {
+  getLanguageOption,
+  getUiStrings,
+  isValidLanguageCode,
+  type LanguageCode,
+} from './data/languages';
+import {
+  translateDirectory,
+  type TranslatedDirectoryEntry,
+} from './utils/translator';
 import { BookReader, type FontScale, type PaperTheme } from './components/BookReader';
 import { RouteMapView } from './components/RouteMapView';
 import { GalleryView } from './components/GalleryView';
@@ -21,7 +32,7 @@ import { ResilientImage } from './components/ResilientImage';
 import { generateBookPdf } from './utils/pdfGenerator';
 
 type ActiveView = 'cover' | 'contents' | 'reader' | 'map' | 'gallery' | 'author' | 'settings';
-type BookNumber = 1 | 2;
+type BookNumber = 1 | 2 | 3;
 
 const BOOK1_PARTS = [
   'All Parts',
@@ -39,11 +50,17 @@ const BOOK2_PARTS = [
   'Part IV · Christmas Eve & Morning',
 ] as const;
 
+const BOOK3_PARTS = [
+  'All Parts',
+  'Part I · New Year’s Eve on Broadway',
+] as const;
+
 export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>('cover');
   const [activeBook, setActiveBook] = useState<BookNumber>(() => {
     try {
-      return localStorage.getItem('ellery_active_book') === '2' ? 2 : 1;
+      const saved = localStorage.getItem('ellery_active_book');
+      return saved === '3' ? 3 : saved === '2' ? 2 : 1;
     } catch {
       return 1;
     }
@@ -69,6 +86,16 @@ export default function App() {
     }
   });
 
+  const [currentChapterBook3, setCurrentChapterBook3] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('ellery_book3_current_chapter');
+      const parsed = saved ? Number(saved) : 1;
+      return parsed >= 1 && parsed <= BOOK3_CHAPTERS.length ? parsed : 1;
+    } catch {
+      return 1;
+    }
+  });
+
   const [readChaptersBook1, setReadChaptersBook1] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('ellery_read_chapters');
@@ -81,6 +108,15 @@ export default function App() {
   const [readChaptersBook2, setReadChaptersBook2] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('ellery_book2_read_chapters');
+      return saved ? (JSON.parse(saved) as number[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [readChaptersBook3, setReadChaptersBook3] = useState<number[]>(() => {
+    try {
+      const saved = localStorage.getItem('ellery_book3_read_chapters');
       return saved ? (JSON.parse(saved) as number[]) : [];
     } catch {
       return [];
@@ -122,6 +158,18 @@ export default function App() {
       return 'original';
     }
   });
+
+  const [language, setLanguage] = useState<LanguageCode>(() => {
+    try {
+      const saved = localStorage.getItem('ellery_language');
+      return isValidLanguageCode(saved) ? saved : 'en';
+    } catch {
+      return 'en';
+    }
+  });
+
+  const [translatedDir, setTranslatedDir] = useState<TranslatedDirectoryEntry[] | null>(null);
+  const [dirLoading, setDirLoading] = useState<boolean>(false);
 
   const [settingsUnlocked, setSettingsUnlocked] = useState<boolean>(false);
   const [partFilter, setPartFilter] = useState<string>('All Parts');
@@ -186,6 +234,22 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem('ellery_book3_current_chapter', String(currentChapterBook3));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [currentChapterBook3]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ellery_book3_read_chapters', JSON.stringify(readChaptersBook3));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [readChaptersBook3]);
+
+  useEffect(() => {
+    try {
       localStorage.setItem('ellery_font_scale', fontScale);
     } catch {
       // Ignore storage errors
@@ -208,6 +272,45 @@ export default function App() {
     }
   }, [storyMode]);
 
+  useEffect(() => {
+    document.documentElement.lang = getLanguageOption(language).htmlLang;
+    try {
+      localStorage.setItem('ellery_language', language);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [language]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (language === 'en' || activeView !== 'contents') {
+      if (language === 'en') setTranslatedDir(null);
+      setDirLoading(false);
+      return;
+    }
+
+    const list =
+      activeBook === 3 ? BOOK3_CHAPTERS : activeBook === 2 ? BOOK2_CHAPTERS : CHAPTERS;
+    setDirLoading(true);
+    translateDirectory(list, activeBook, language)
+      .then((entries) => {
+        if (!cancelled) {
+          setTranslatedDir(entries);
+          setDirLoading(false);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setTranslatedDir(null);
+          setDirLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [language, activeBook, activeView]);
+
   const handleSwitchBook = (book: BookNumber) => {
     setActiveBook(book);
     setPartFilter('All Parts');
@@ -219,7 +322,9 @@ export default function App() {
       setActiveBook(bookOverride);
       setPartFilter('All Parts');
     }
-    if (targetBook === 2) {
+    if (targetBook === 3) {
+      setCurrentChapterBook3(num);
+    } else if (targetBook === 2) {
       setCurrentChapterBook2(num);
     } else {
       setCurrentChapterBook1(num);
@@ -234,7 +339,11 @@ export default function App() {
   };
 
   const toggleReadChapter = (num: number) => {
-    if (activeBook === 2) {
+    if (activeBook === 3) {
+      setReadChaptersBook3((prev) =>
+        prev.includes(num) ? prev.filter((item) => item !== num) : [...prev, num],
+      );
+    } else if (activeBook === 2) {
       setReadChaptersBook2((prev) =>
         prev.includes(num) ? prev.filter((item) => item !== num) : [...prev, num],
       );
@@ -250,6 +359,7 @@ export default function App() {
     setStoryMode('original');
     setPaperTheme('archival');
     setFontScale('md');
+    setLanguage('en');
   };
 
   const handleDownloadPdf = async () => {
@@ -272,10 +382,20 @@ export default function App() {
     }
   };
 
-  const activeChapters = activeBook === 2 ? BOOK2_CHAPTERS : CHAPTERS;
-  const activeParts = activeBook === 2 ? BOOK2_PARTS : BOOK1_PARTS;
-  const currentChapterNum = activeBook === 2 ? currentChapterBook2 : currentChapterBook1;
-  const readChapters = activeBook === 2 ? readChaptersBook2 : readChaptersBook1;
+  const activeChapters =
+    activeBook === 3 ? BOOK3_CHAPTERS : activeBook === 2 ? BOOK2_CHAPTERS : CHAPTERS;
+  const activeParts =
+    activeBook === 3 ? BOOK3_PARTS : activeBook === 2 ? BOOK2_PARTS : BOOK1_PARTS;
+  const currentChapterNum =
+    activeBook === 3
+      ? currentChapterBook3
+      : activeBook === 2
+        ? currentChapterBook2
+        : currentChapterBook1;
+  const readChapters =
+    activeBook === 3 ? readChaptersBook3 : activeBook === 2 ? readChaptersBook2 : readChaptersBook1;
+  const t = getUiStrings(language);
+  const langMeta = getLanguageOption(language);
 
   const activeChapter =
     activeChapters.find((c) => c.number === currentChapterNum) ?? activeChapters[0];
@@ -285,6 +405,13 @@ export default function App() {
     partFilter === 'All Parts'
       ? activeChapters
       : activeChapters.filter((ch) => ch.part === partFilter);
+
+  const dirMap = new Map<number, TranslatedDirectoryEntry>();
+  if (language !== 'en' && translatedDir) {
+    for (const entry of translatedDir) {
+      dirMap.set(entry.number, entry);
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FBF9F5] dark:bg-[#141413] text-[#1C1917] dark:text-[#EAE6DF] transition-colors duration-200">
@@ -307,11 +434,11 @@ export default function App() {
           >
             {(
               [
-                ['cover', 'Cover'],
-                ['contents', 'Contents'],
-                ['gallery', 'Gallery'],
-                ['author', 'About the Author'],
-                ['settings', 'Settings'],
+                ['cover', t.navCover],
+                ['contents', t.navContents],
+                ['gallery', t.navGallery],
+                ['author', t.navAuthor],
+                ['settings', t.navSettings],
               ] as [ActiveView, string][]
             ).map(([view, label]) => {
               const isActive = activeView === view;
@@ -343,12 +470,12 @@ export default function App() {
               {pdfState.generating ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>Building PDF</span>
+                  <span>{t.buildingPdf}</span>
                 </>
               ) : (
                 <>
                   <Download className="w-3.5 h-3.5" />
-                  <span>Download PDF</span>
+                  <span>{t.downloadPdf}</span>
                 </>
               )}
             </button>
@@ -362,11 +489,11 @@ export default function App() {
         >
           {(
             [
-              ['cover', 'Cover'],
-              ['contents', 'Contents'],
-              ['gallery', 'Gallery'],
-              ['author', 'About the Author'],
-              ['settings', 'Settings'],
+              ['cover', t.navCover],
+              ['contents', t.navContents],
+              ['gallery', t.navGallery],
+              ['author', t.navAuthor],
+              ['settings', t.navSettings],
             ] as [ActiveView, string][]
           ).map(([view, label]) => (
             <button
@@ -402,10 +529,10 @@ export default function App() {
                 {/* Left Column */}
                 <div className={`${showImages ? 'lg:col-span-7' : 'lg:col-span-12 max-w-3xl'} flex flex-col justify-between py-2`}>
                   <div>
-                    {/* Book 1 / Book 2 Switcher */}
+                    {/* Book 1 / Book 2 / Book 3 Preview Switcher */}
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                       <div
-                        className="inline-flex items-center gap-1 p-1 bg-stone-200/75 dark:bg-stone-800 rounded-lg"
+                        className="inline-flex flex-wrap items-center gap-1 p-1 bg-stone-200/75 dark:bg-stone-800 rounded-lg"
                         role="group"
                         aria-label="Select book edition"
                       >
@@ -431,12 +558,25 @@ export default function App() {
                         >
                           Book 2 · Chapters 1–{BOOK2_CHAPTERS.length}
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSwitchBook(3)}
+                          className={`px-3.5 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                            activeBook === 3
+                              ? 'bg-[#00583A] text-white shadow-xs'
+                              : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                          }`}
+                        >
+                          Book 3 Preview · {BOOK3_CHAPTERS.length}/20
+                        </button>
                       </div>
 
                       <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400">
-                        {activeBook === 2
-                          ? `Book 2 · Chapters 1–${BOOK2_CHAPTERS.length}`
-                          : `${showImages ? 'Illustrated Edition' : 'Text-Only Edition'} · ${storyMode === 'original' ? 'Original Story' : 'Edited Story'}`}
+                        {activeBook === 3
+                          ? `Book 3 Preview · ${BOOK3_CHAPTERS.length}/20 Chapters`
+                          : activeBook === 2
+                            ? `Book 2 · Chapters 1–${BOOK2_CHAPTERS.length}`
+                            : `${showImages ? 'Illustrated Edition' : 'Text-Only Edition'} · ${storyMode === 'original' ? 'Original Story' : 'Edited Story'}`}
                       </p>
                     </div>
 
@@ -444,36 +584,54 @@ export default function App() {
                       <div className="border border-white/80 rounded-[5px] px-5 py-4 sm:px-6 sm:py-5">
                         <div className="flex items-center justify-between gap-2 text-xs font-display font-semibold tracking-[0.14em] uppercase text-white/80 mb-1.5 tabular-nums">
                           <span>
-                            {activeBook === 2
-                              ? 'NIGHTBRAMBLE TO CHRISTMAS ON BROADWAY'
-                              : 'ELLERY TO NIGHTBRAMBLE'}
+                            {activeBook === 3
+                              ? 'NEW YEAR’S EVE TO 2027'
+                              : activeBook === 2
+                                ? 'NIGHTBRAMBLE TO CHRISTMAS ON BROADWAY'
+                                : 'ELLERY TO NIGHTBRAMBLE'}
                           </span>
                           <span>
-                            {activeBook === 2 ? `BOOK 2 · ${BOOK2_CHAPTERS.length} CHAPTERS` : '20 CHAPTERS'}
+                            {activeBook === 3
+                              ? `PREVIEW · ${BOOK3_CHAPTERS.length}/20`
+                              : activeBook === 2
+                                ? `BOOK 2 · ${BOOK2_CHAPTERS.length} CHAPTERS`
+                                : '20 CHAPTERS'}
                           </span>
                         </div>
                         <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.08] [text-wrap:balance]">
-                          {activeBook === 2 ? 'Oscar Jones · Book 2' : 'Oscar Jones'}
+                          {activeBook === 3
+                            ? 'Oscar Jones · Book 3'
+                            : activeBook === 2
+                              ? 'Oscar Jones · Book 2'
+                              : 'Oscar Jones'}
                         </h1>
                       </div>
                     </div>
 
                     <h2 className="font-display text-xl sm:text-2xl font-semibold text-stone-800 dark:text-stone-200 mb-5 [text-wrap:balance]">
-                      {activeBook === 2
-                        ? 'The Spiky Forest Rescue & An Ellery Broadway Christmas'
-                        : 'Oscar’s Seven-Day Journey from Quiet Broadway to Moonspire, Copperville & Nightbramble'}
+                      {activeBook === 3
+                        ? 'New Year’s Eve on Broadway & 2027 Preview'
+                        : activeBook === 2
+                          ? t.book2Subtitle
+                          : t.book1Subtitle}
                     </h2>
 
                     <p className="font-serif text-base sm:text-lg leading-relaxed text-stone-700 dark:text-stone-300 max-w-prose mb-6">
-                      {activeBook === 2
-                        ? 'A quiet walk to Ander’s Books leads Oscar down a secret trapdoor into Nightbramble, where he brews and throws cyan potion bottles to save The Spiky Forest before escaping a wizard’s pointless maze. Back home in Ellery, December brings a decorated pine tree, a very naughty elf, Broadway’s glowing Christmas street party, a dazzling fire show, a night parade, and an unforgettable Christmas morning.'
-                        : 'It starts as an ordinary Saturday road trip from little Ellery to Horizon by SkyCity in Auckland—complete with a three-hour roadworks traffic jam and a Southern Line loudspeaker running three stations ahead. Yet one agonising $60 LEGO dilemma at Westfield Newmarket sends eleven-year-old Oscar onto an unscheduled wizard bus, aboard a purple train bound for Moonspire, and all the way to the haunted cobblestones of Nightbramble before a friendly InterCity driver brings him home.'}
+                      {activeBook === 3
+                        ? 'Kick off Book 3 with the first 4 of 20 chapters! Join Oscar, Danny, and Mr and Mrs Jones at Ellery’s New Year’s Eve food trucks, spot the exact same fire-show performer from Christmas, count down to 2027 under booming fireworks, walk home past midnight, and set New Year’s goals.'
+                        : activeBook === 2
+                          ? t.book2Blurb
+                          : t.book1Blurb}
                     </p>
 
                     <p className="font-serif italic text-sm text-stone-500 dark:text-stone-400 mb-8">
-                      {activeBook === 2
-                        ? `Complete ${BOOK2_CHAPTERS.length}-chapter edition of Book 2 with British-accent Read Aloud mode and instant Raleway-titled PDF download.`
-                        : `Complete 20-chapter edition with switchable Original Story and Edited New Zealand English text, ${showImages ? 'eight story illustrations, ' : 'text-only mode active, '}and instant Raleway-titled PDF download.`}
+                      {language !== 'en'
+                        ? `${langMeta.nativeName} (${langMeta.name})`
+                        : activeBook === 3
+                          ? 'Preview edition featuring the first 4 of 20 chapters (full book planned for January), Read Aloud mode, and instant Book 3 Preview PDF download.'
+                          : activeBook === 2
+                            ? `Complete ${BOOK2_CHAPTERS.length}-chapter edition of Book 2 with ${showImages ? 'six story illustrations, ' : 'text-only mode active, '}British-accent Read Aloud mode, and instant Raleway-titled PDF download.`
+                            : `Complete 20-chapter edition with switchable Original Story and Edited New Zealand English text, ${showImages ? 'eight story illustrations, ' : 'text-only mode active, '}and instant Raleway-titled PDF download.`}
                     </p>
                   </div>
 
@@ -485,8 +643,8 @@ export default function App() {
                     >
                       <BookOpen className="w-4 h-4" />
                       {currentChapterNum > 1
-                        ? `Resume Chapter ${currentChapterNum}`
-                        : `Start Reading Book ${activeBook}`}
+                        ? `${t.resumeChapter} ${currentChapterNum}`
+                        : `${t.startReadingBook} ${activeBook}`}
                       <ArrowRight className="w-4 h-4" />
                     </button>
 
@@ -496,7 +654,7 @@ export default function App() {
                       className="px-5 py-3 rounded-md border border-stone-300 dark:border-stone-700 hover:border-stone-500 font-display text-sm font-semibold text-stone-800 dark:text-stone-200 inline-flex items-center gap-2 transition-colors whitespace-nowrap"
                     >
                       <List className="w-4 h-4" />
-                      Browse All {activeChapters.length} Chapters
+                      {t.browseAllChapters} {activeChapters.length} {t.chaptersWord}
                     </button>
 
                     <button
@@ -505,7 +663,7 @@ export default function App() {
                       className="px-4 py-3 rounded-md border border-stone-300 dark:border-stone-700 hover:border-stone-500 font-display text-sm font-semibold text-stone-700 dark:text-stone-300 inline-flex items-center gap-2 transition-colors whitespace-nowrap"
                     >
                       <SlidersHorizontal className="w-4 h-4" />
-                      Settings
+                      {t.navSettings}
                     </button>
                   </div>
                 </div>
@@ -534,19 +692,19 @@ export default function App() {
               <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 border-y border-stone-200 dark:border-stone-800">
                 <div className="py-5 pr-4 lg:pr-6">
                   <p className="font-display text-xs uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
-                    Complete Story
+                    {activeBook === 3 ? 'Preview Edition' : 'Complete Story'}
                   </p>
                   <p className="font-display text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">
-                    {activeChapters.length} Chapters
+                    {activeBook === 3 ? `${BOOK3_CHAPTERS.length} of 20 Chapters` : `${activeChapters.length} Chapters`}
                   </p>
                 </div>
 
                 <div className="py-5 pl-4 lg:px-6 border-l border-stone-200 dark:border-stone-800">
                   <p className="font-display text-xs uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
-                    {activeBook === 2 ? 'Series Volume' : 'Illustrations'}
+                    {activeBook === 3 ? 'Release Plan' : 'Illustrations'}
                   </p>
                   <p className="font-display text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">
-                    {activeBook === 2 ? 'Book 2' : '8 Plates'}
+                    {activeBook === 3 ? 'January' : activeBook === 2 ? '6 Plates' : '8 Plates'}
                   </p>
                 </div>
 
@@ -581,10 +739,18 @@ export default function App() {
               <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
                 <div>
                   <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-2">
-                    {activeBook === 2 ? 'Book 2 · Four-Part Adventure & Christmas Arc' : 'Four-Part Structure'}
+                    {activeBook === 3
+                      ? 'Book 3 Preview · First 4 of 20 Chapters'
+                      : activeBook === 2
+                        ? 'Book 2 · Four-Part Adventure & Christmas Arc'
+                        : 'Four-Part Structure'}
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                    {activeBook === 2 ? `Explore Book 2 (Chapters 1–${BOOK2_CHAPTERS.length})` : 'Explore the Journey'}
+                    {activeBook === 3
+                      ? `Preview Book 3 (Chapters 1–${BOOK3_CHAPTERS.length} of 20)`
+                      : activeBook === 2
+                        ? `Explore Book 2 (Chapters 1–${BOOK2_CHAPTERS.length})`
+                        : 'Explore the Journey'}
                   </h2>
                 </div>
                 <div className="flex items-center gap-4 font-display text-xs font-semibold">
@@ -700,12 +866,27 @@ export default function App() {
                   >
                     Book 2 ({BOOK2_CHAPTERS.length})
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchBook(3)}
+                    className={`px-3 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                      activeBook === 3
+                        ? 'bg-[#00583A] text-white shadow-xs'
+                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                    }`}
+                  >
+                    Book 3 ({BOOK3_CHAPTERS.length}/20)
+                  </button>
                 </div>
               </div>
 
               <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                  {activeBook === 2 ? 'Book 2 Chapter Directory' : 'Complete Chapter Directory'}
+                  {activeBook === 3
+                    ? `Book 3 Preview · ${t.bookDirectory}`
+                    : activeBook === 2
+                      ? `Book 2 · ${t.bookDirectory}`
+                      : t.bookDirectory}
                 </h2>
 
                 {/* Interactive Part Filter Tabs */}
@@ -739,10 +920,18 @@ export default function App() {
               </div>
             </div>
 
+            {language !== 'en' && dirLoading && (
+              <div className="mb-4 flex items-center gap-2 font-display text-xs font-semibold text-[#00583A] dark:text-emerald-400">
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>{t.contentsLoading}</span>
+              </div>
+            )}
+
             <div className="divide-y divide-stone-200 dark:divide-stone-800 border-b border-stone-200 dark:border-stone-800">
               {filteredChapters.map((ch) => {
                 const isRead = readChapters.includes(ch.number);
                 const isCurrent = currentChapterNum === ch.number;
+                const tr = dirMap.get(ch.number);
 
                 return (
                   <button
@@ -753,11 +942,11 @@ export default function App() {
                   >
                     <div className="space-y-1.5 max-w-2xl">
                       <div className="flex flex-wrap items-center gap-2 font-display text-xs text-stone-500 dark:text-stone-400 tabular-nums">
-                        <span className="font-bold text-[#00583A] dark:text-emerald-400">
-                          CHAPTER {String(ch.number).padStart(2, '0')}
+                        <span className="font-bold text-[#00583A] dark:text-emerald-400 uppercase">
+                          {t.chapterWord} {String(ch.number).padStart(2, '0')}
                         </span>
                         <span aria-hidden="true">·</span>
-                        <span>{ch.location}</span>
+                        <span>{tr?.location ?? ch.location}</span>
                         {ch.illustration && (
                           <>
                             <span aria-hidden="true">·</span>
@@ -767,31 +956,31 @@ export default function App() {
                       </div>
 
                       <h3 className="font-display text-xl font-bold tracking-tight text-stone-900 dark:text-stone-100 group-hover:text-[#00583A] dark:group-hover:text-emerald-400 transition-colors">
-                        {ch.title}
+                        {tr?.title ?? ch.title}
                       </h3>
 
                       <p className="font-serif text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                        {ch.summary}
+                        {tr?.summary ?? ch.summary}
                       </p>
                     </div>
 
                     <div className="flex items-center gap-4 shrink-0 font-display text-xs font-semibold tabular-nums">
                       <span className="text-stone-500 dark:text-stone-400">
-                        {ch.readingTimeMinutes} min read
+                        {ch.readingTimeMinutes} {t.minRead}
                       </span>
 
                       {isRead ? (
                         <span className="inline-flex items-center gap-1 text-[#00583A] dark:text-emerald-400">
                           <Check className="w-4 h-4" />
-                          Read
+                          {t.read}
                         </span>
                       ) : isCurrent ? (
                         <span className="text-[#00583A] dark:text-emerald-400">
-                          Continue →
+                          {t.continueArrow}
                         </span>
                       ) : (
                         <span className="text-stone-700 dark:text-stone-300 group-hover:text-[#00583A] dark:group-hover:text-emerald-400">
-                          Read →
+                          {t.readArrow}
                         </span>
                       )}
                     </div>
@@ -812,12 +1001,14 @@ export default function App() {
             fontScale={fontScale}
             storyMode={storyMode}
             showImages={showImages}
+            language={language}
             onChangeBook={handleSwitchBook}
             onChangePaperTheme={setPaperTheme}
             onChangeFontScale={setFontScale}
             onSelectChapter={(num) => openChapter(num)}
             onToggleRead={toggleReadChapter}
             onOpenContents={() => navigateView('contents')}
+            onSwitchToEnglish={() => setLanguage('en')}
           />
         )}
 
@@ -832,13 +1023,15 @@ export default function App() {
         {activeView === 'gallery' && (
           <GalleryView
             showImages={showImages}
+            initialBook={activeBook}
             onOpenSettings={() => navigateView('settings')}
-            onSelectChapter={(num) => openChapter(num, 1)}
+            onSelectChapter={(num, book) => openChapter(num, book)}
           />
         )}
 
         {activeView === 'author' && (
           <AboutAuthorView
+            language={language}
             onOpenReader={() => navigateView('reader')}
             onOpenContents={() => navigateView('contents')}
           />
@@ -847,12 +1040,14 @@ export default function App() {
         {activeView === 'settings' && (
           <SettingsView
             isUnlocked={settingsUnlocked}
+            language={language}
             showImages={showImages}
             storyMode={storyMode}
             paperTheme={paperTheme}
             fontScale={fontScale}
             onUnlock={() => setSettingsUnlocked(true)}
             onLock={() => setSettingsUnlocked(false)}
+            onChangeLanguage={setLanguage}
             onChangeShowImages={setShowImages}
             onChangeStoryMode={setStoryMode}
             onChangePaperTheme={setPaperTheme}

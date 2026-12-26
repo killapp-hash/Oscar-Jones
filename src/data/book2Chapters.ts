@@ -69,6 +69,13 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     summary: 'Behind a shaky stack of encyclopaedias, Oscar finds a trapdoor leading down stone stairs to a humming Blue Portal deep underground.',
     readingTimeMinutes: 2,
     pullQuote: 'Hovering in the middle of the cavern, humming like a giant tuning fork, was a swirling Blue Portal rimmed in pale silver light.',
+    illustration: {
+      src: '/src/assets/images/portal_underground_1798253913499.jpg',
+      alt: 'Painterly illustration of stone spiral stairs descending beneath Ander’s Books to a glowing silver-rimmed Blue Portal in an underground cavern.',
+      caption: 'Fig. 1 — Deep beneath Ander’s Books, stone steps wind down into a vaulted cavern where the humming Blue Portal waits.',
+      figureNumber: 'Fig. 1',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Hidden Entrance',
@@ -209,6 +216,13 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     summary: 'Standing safely off the dirt trail, Oscar hurls throwable potion bottles at the zipping spikes until every last one fizzles to dust.',
     readingTimeMinutes: 3,
     pullQuote: 'Lead the shot, Oscar reminded himself. Throw where they’re going to be, not where they were.',
+    illustration: {
+      src: '/src/assets/images/spiky_forest_1798253913377.jpg',
+      alt: 'Painterly illustration of sharp metallic moving spikes patrolling a pine forest path as glowing cyan splash-potion bottles burst into turquoise foam.',
+      caption: 'Fig. 2 — Throwable Fizz-Copper Solvent flasks shatter across The Spiky Forest trail, dissolving the Bramblesnaps into sparkling mist.',
+      figureNumber: 'Fig. 2',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Part 3: Kill',
@@ -252,6 +266,13 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     summary: 'Heading back to the Blue Portal, Oscar must navigate a massive stone-and-ivy maze built by a bored wizard for no reason at all.',
     readingTimeMinutes: 2,
     pullQuote: '“That’s Barnaby the Bored Wizard! He builds giant mazes over public footpaths whenever he runs out of crossword puzzles—for literally no reason at all!”',
+    illustration: {
+      src: '/src/assets/images/wizard_maze_1798253914120.jpg',
+      alt: 'Painterly illustration of a towering stone-and-ivy magical maze in a sunlit meadow with a glowing Blue Portal at the centre courtyard.',
+      caption: 'Fig. 3 — Barnaby the Bored Wizard’s towering twelve-foot labyrinth spirals around the Blue Portal at the edge of Nightbramble.',
+      figureNumber: 'Fig. 3',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Barnaby the Wizard',
@@ -314,13 +335,20 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     title: 'The McLaren & Home',
     location: 'Broadway · Brick House',
     signCode: 'BK2 · CH 10',
-    summary: 'Walking home along quiet Broadway, Oscar spots a sleek papaya-orange McLaren supercar cruising through Ellery before heading inside.',
+    summary: 'Walking home along quiet Broadway, Oscar spots a sleek glossy black McLaren supercar cruising through Ellery before heading inside.',
     readingTimeMinutes: 2,
-    pullQuote: 'Gliding smoothly past the old red-and-white railway station—in a town of 18,000 people—was a sleek, gleaming papaya-orange McLaren supercar.',
+    pullQuote: 'Gliding smoothly past the old red-and-white railway station—in a town of 18,000 people—was a sleek, gleaming black McLaren supercar.',
+    illustration: {
+      src: '/src/assets/images/mclaren_ellery_black_1798255066177.jpg',
+      alt: 'Golden-hour street photograph of a sleek glossy black McLaren supercar gliding down a quiet New Zealand main street past a red-and-white railway station.',
+      caption: 'Fig. 4 — A gleaming black McLaren cruises quietly past Ellery’s old red-and-white railway station on a sunny Saturday afternoon.',
+      figureNumber: 'Fig. 4',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Broadway Surprise',
-        text: 'A papaya-orange McLaren gliding past Ellery’s two traffic-light intersections toward Honsonby.',
+        text: 'A glossy black McLaren gliding past Ellery’s two traffic-light intersections toward Honsonby.',
       },
       {
         label: 'Safe Home',
@@ -331,7 +359,7 @@ export const BOOK2_CHAPTERS: Chapter[] = [
       'The brass bell jingled shut behind him as Oscar stepped back out onto sunny Broadway with his new book tucked neatly under his arm.',
       'Ellery looked wonderfully, stubbornly ordinary. Two elderly couples were sipping flat whites outside The Grange Cafe. A red station wagon waited patiently at Ellery’s second set of traffic lights. Nobody had any clue that two minutes ago on Ellery’s clock, an eleven-year-old kid had just cleared an entire deadly forest with throwable cyan potion bottles.',
       'Oscar was half a block away from his street, whistling quietly to himself, when a low, thunderous purr made him spin round toward the road.',
-      'Gliding smoothly past the old red-and-white railway station—in a town of 18,000 people where most cars were dusty farm utes and beat-up hatchbacks—was a sleek, gleaming papaya-orange McLaren supercar.',
+      'Gliding smoothly past the old red-and-white railway station—in a town of 18,000 people where most cars were dusty farm utes and beat-up hatchbacks—was a sleek, gleaming black McLaren supercar.',
       'Oscar’s jaw dropped. “No way,” he breathed, watching it slip quietly through the intersection and disappear down the highway toward Honsonby. “In Ellery?”',
       'First a portal under a bookshop, then deadly moving spikes in Nightbramble, and now a McLaren driving past Ander’s Books on a Saturday afternoon.',
       'Shaking his head with the biggest grin imaginable, Oscar walked up the front path of his family’s brick house, opened the door to the smell of Terracoat pizza dough rising in the kitchen, and stepped safely back home.',
@@ -378,6 +406,13 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     summary: 'The next morning, chaos breaks out across the kitchen and lounge—and Danny is certain a cheeky little elf is behind every single prank.',
     readingTimeMinutes: 3,
     pullQuote: 'Sitting smack inside the middle pizza oven, wearing Danny’s sunglasses and holding a tiny wooden spoon, was a grinning little elf.',
+    illustration: {
+      src: '/src/assets/images/naughty_elf_oven_1798253917141.jpg',
+      alt: 'Warm morning photograph of a cheeky red-suited Christmas elf doll wearing tiny sunglasses and holding a wooden spoon inside a black countertop pizza oven dusted with flour and green sparkle.',
+      caption: 'Fig. 5 — Caught red-handed inside the middle pizza oven with a tiny wooden spoon and a pinch of glittering emerald dust.',
+      figureNumber: 'Fig. 5',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Prank Log',
@@ -396,7 +431,7 @@ export const BOOK2_CHAPTERS: Chapter[] = [
       'Oscar followed his brother’s finger—and stopped dead. Sitting proudly inside the cold middle pizza oven, wearing Danny’s miniature sunglasses and clutching a wooden spoon like a sword, was a cheeky little red-suited elf with pointy ears and a terribly smug grin.',
       '“Aha! The naughty elf!” Danny shrieked with delight. “He’s back!”',
       'Mrs Jones covered her laugh behind a tea towel while Mr Jones squinted suspiciously at the oven. “Well, whoever this little troublemaker is, he’d better clear off before tonight’s pizza rush.”',
-      'Oscar didn’t say a word, though his eyes narrowed slightly. Most eleven-year-olds knew parents secretly moved the family elf at night. Still, Oscar had walked through a Blue Portal beneath Ander’s Books and dodged deadly moving spikes in Nightbramble. When he checked behind the oven door a minute later, he could have sworn he spotted a tiny pinch of glittering emerald dust—the exact colour of fizz-salt.',
+      'Oscar didn’t say a word, though his eyes narrowed slightly. After walking through a Blue Portal beneath Ander’s Books and dodging deadly moving spikes in Nightbramble, he knew real magic could turn up anywhere. When he checked behind the oven door a minute later, he could have sworn he spotted a tiny pinch of glittering emerald dust—the exact colour of fizz-salt.',
       '“Keep your eyes open tonight, mate,” Oscar muttered quietly to the elf.',
       'For the rest of the morning, the boys spent an hour tidying up the flour snowman and re-hanging the silver icicles, while Danny checked the oven every ten minutes just in case the elf blinked.',
       'Wait until the elf heard where they were going that evening.',
@@ -501,6 +536,13 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     summary: 'Music swells down Broadway as glowing floats, marching bands, fairy-lit vintage cars, and Santa himself roll through the night parade.',
     readingTimeMinutes: 3,
     pullQuote: 'Even the old buried train tracks seemed to shimmer silver under the headlights and cascading purple confetti.',
+    illustration: {
+      src: '/src/assets/images/broadway_night_parade_1798253915957.jpg',
+      alt: 'Twilight photograph of a joyful small-town Christmas parade with glowing fairy lights, a Santa sleigh float, and a decorated tractor beneath falling foam snow.',
+      caption: 'Fig. 6 — Fairy lights, foam snow, a glowing Santa sleigh, and a fairy-lit farm tractor turn Broadway into a winter wonderland.',
+      figureNumber: 'Fig. 6',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Parade Highlights',
@@ -644,8 +686,8 @@ export const BOOK2_CHAPTERS: Chapter[] = [
       'Then Oscar reached for the last heavy rectangular box tucked right behind the tree trunk—wrapped neatly in deep green paper with a gold ribbon.',
       'He tore open one corner. Wait… no way.',
       'Right there, gleaming brightly on the glossy box cover, was the double-decker LEGO City Tour Bus—the exact $60 set he had stared at in Westfield Newmarket all those weeks ago.',
-      'Oscar froze for a heartbeat, clutching the box tightly to his chest. “No way,” he whispered. “Mum… Dad… thank you!”',
-      '“Thought we hadn’t noticed how long you stood staring at it in Auckland?” Mr Jones chuckled, wrapping one big arm around Oscar’s shoulders while Mrs Jones beamed beside them.',
+      'Oscar froze for a heartbeat, clutching the box tightly to his chest. “No way,” he whispered. “Santa… thank you!” Tucked beneath the gold ribbon was a tiny snowy tag written in neat silver ink: “For Oscar — you’ve been looking at this for soooo long! Merry Christmas, Santa.”',
+      'Mr Jones chuckled, wrapping one big arm around Oscar’s shoulders while Mrs Jones beamed beside them. “Looks like Santa was paying close attention in Auckland!”',
       'Later that bright summer morning, with the glazed ham warming in the kitchen, pavlova chilling neatly in the fridge, and Danny racing toy trucks through the wrapping-paper snowdrifts, Oscar snapped the very first bricks of his Tour Bus together—glancing up at the gleaming star on the tree and his tiny copper bus sitting safely in his pocket.',
       'Magic portals, moving spikes, wizards’ mazes, night parades, and a loud, messy, perfect Christmas morning with his family. Honestly, Oscar couldn’t have imagined a better adventure anywhere on Earth—or beyond it.',
     ],

@@ -10,6 +10,8 @@ import {
   Pause,
   Play,
   Square,
+  Loader2,
+  Globe,
 } from 'lucide-react';
 import {
   CHAPTERS,
@@ -17,6 +19,15 @@ import {
   type Chapter,
   type StoryMode,
 } from '../data/chapters';
+import {
+  getLanguageOption,
+  getUiStrings,
+  type LanguageCode,
+} from '../data/languages';
+import {
+  translateChapter,
+  type TranslatedChapterContent,
+} from '../utils/translator';
 import { NztaSignHeader } from './NztaSignHeader';
 import { ResilientImage } from './ResilientImage';
 
@@ -24,7 +35,7 @@ export type PaperTheme = 'archival' | 'sepia' | 'night';
 export type FontScale = 'sm' | 'md' | 'lg';
 
 interface BookReaderProps {
-  bookNumber: 1 | 2;
+  bookNumber: 1 | 2 | 3;
   chapters: Chapter[];
   chapter: Chapter;
   readChapters: number[];
@@ -32,12 +43,14 @@ interface BookReaderProps {
   fontScale: FontScale;
   storyMode: StoryMode;
   showImages: boolean;
-  onChangeBook: (book: 1 | 2) => void;
+  language: LanguageCode;
+  onChangeBook: (book: 1 | 2 | 3) => void;
   onChangePaperTheme: (theme: PaperTheme) => void;
   onChangeFontScale: (scale: FontScale) => void;
   onSelectChapter: (chapterNum: number) => void;
   onToggleRead: (chapterNum: number) => void;
   onOpenContents: () => void;
+  onSwitchToEnglish: () => void;
 }
 
 const FONT_SIZE_CLASSES: Record<FontScale, string> = {
@@ -61,12 +74,14 @@ export function BookReader({
   fontScale,
   storyMode,
   showImages,
+  language,
   onChangeBook,
   onChangePaperTheme,
   onChangeFontScale,
   onSelectChapter,
   onToggleRead,
   onOpenContents,
+  onSwitchToEnglish,
 }: BookReaderProps) {
   const activeBookChapters = chapters.length > 0 ? chapters : CHAPTERS;
   const isRead = readChapters.includes(chapter.number);
@@ -74,7 +89,53 @@ export function BookReader({
   const nextChapter = activeBookChapters.find((c) => c.number === chapter.number + 1);
   const partChapters = activeBookChapters.filter((c) => c.part === chapter.part);
   const progressPct = Math.round((chapter.number / activeBookChapters.length) * 100);
-  const activeParagraphs = getChapterParagraphs(chapter, storyMode);
+  const baseParagraphs = getChapterParagraphs(chapter, storyMode);
+  const t = getUiStrings(language);
+  const langOption = getLanguageOption(language);
+
+  const [translatedChapter, setTranslatedChapter] = useState<TranslatedChapterContent | null>(null);
+  const [translationLoading, setTranslationLoading] = useState(false);
+  const [translationError, setTranslationError] = useState<string | null>(null);
+  const [translationRetryTick, setTranslationRetryTick] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (language === 'en') {
+      setTranslatedChapter(null);
+      setTranslationLoading(false);
+      setTranslationError(null);
+      return;
+    }
+
+    setTranslationLoading(true);
+    setTranslationError(null);
+    translateChapter(chapter, baseParagraphs, bookNumber, storyMode, language)
+      .then((res) => {
+        if (!cancelled) {
+          setTranslatedChapter(res);
+          setTranslationLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setTranslatedChapter(null);
+          setTranslationLoading(false);
+          setTranslationError(err instanceof Error ? err.message : t.translationError);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [language, bookNumber, chapter, storyMode, translationRetryTick]);
+
+  const activeTitle = language === 'en' ? chapter.title : (translatedChapter?.title ?? chapter.title);
+  const activeLocation =
+    language === 'en' ? chapter.location : (translatedChapter?.location ?? chapter.location);
+  const activeParagraphs =
+    language === 'en' ? baseParagraphs : (translatedChapter?.paragraphs ?? baseParagraphs);
+  const activeMarginNotes =
+    language === 'en' ? chapter.marginNotes : (translatedChapter?.marginNotes ?? chapter.marginNotes);
 
   const speechSupported =
     typeof window !== 'undefined' &&
@@ -109,10 +170,28 @@ export function BookReader({
     }
   }, []);
 
-  const pickBritishVoice = useCallback((): SpeechSynthesisVoice | null => {
+  const pickVoiceForLanguage = useCallback((): SpeechSynthesisVoice | null => {
     if (!speechSupported) return null;
     const voices = window.speechSynthesis.getVoices();
     if (!voices.length) return null;
+
+    if (language !== 'en') {
+      const targetFull = langOption.speechLang.toLowerCase();
+      const targetPrefix = targetFull.split('-')[0];
+      const localExact = voices.find(
+        (v) => v.localService && v.lang.replace('_', '-').toLowerCase() === targetFull,
+      );
+      if (localExact) return localExact;
+      const localPrefix = voices.find(
+        (v) => v.localService && v.lang.replace('_', '-').toLowerCase().startsWith(targetPrefix),
+      );
+      if (localPrefix) return localPrefix;
+      const anyMatch = voices.find((v) =>
+        v.lang.replace('_', '-').toLowerCase().startsWith(targetPrefix),
+      );
+      if (anyMatch) return anyMatch;
+      return null;
+    }
 
     const isBritish = (v: SpeechSynthesisVoice) => {
       const lang = v.lang.replace('_', '-').toLowerCase();
@@ -145,11 +224,11 @@ export function BookReader({
       if (match) return match;
     }
     return null;
-  }, [speechSupported]);
+  }, [speechSupported, language, langOption.speechLang]);
 
   const buildQueueItems = useCallback(() => {
     const items: { text: string; paragraphIdx: number }[] = [
-      { text: `Chapter ${chapter.number}. ${chapter.title}.`, paragraphIdx: -1 },
+      { text: `${t.chapterWord} ${chapter.number}. ${activeTitle}.`, paragraphIdx: -1 },
     ];
     activeParagraphs.forEach((paragraph, idx) => {
       const trimmed = paragraph.trim();
@@ -158,7 +237,9 @@ export function BookReader({
       if (trimmed.length <= 240) {
         items.push({ text: trimmed, paragraphIdx: idx });
       } else {
-        const sentences = trimmed.match(/[^.!?]+[.!?]+["”’)]*\s*|[^.!?]+$/g) ?? [trimmed];
+        const sentences = trimmed.match(/[^.!?。！？]+[.!?。！？]+["”’)]*\s*|[^.!?。！？]+$/g) ?? [
+          trimmed,
+        ];
         let chunk = '';
         for (const s of sentences) {
           if (chunk && chunk.length + s.length > 240) {
@@ -174,7 +255,7 @@ export function BookReader({
       }
     });
     return items;
-  }, [chapter.number, chapter.title, activeParagraphs]);
+  }, [t.chapterWord, chapter.number, activeTitle, activeParagraphs]);
 
   const stopSpeech = useCallback(
     (forceCancel = false) => {
@@ -216,7 +297,7 @@ export function BookReader({
 
       const sessionId = ++sessionRef.current;
       const synth = window.speechSynthesis;
-      const voice = useExplicitVoice ? pickBritishVoice() : null;
+      const voice = useExplicitVoice ? pickVoiceForLanguage() : null;
       const created: SpeechSynthesisUtterance[] = [];
       let retriedWithoutVoice = false;
 
@@ -242,7 +323,7 @@ export function BookReader({
         utterance.rate = rate;
         utterance.pitch = 1;
         utterance.volume = 1;
-        utterance.lang = voice?.lang || 'en-GB';
+        utterance.lang = voice?.lang || langOption.speechLang;
         if (voice) utterance.voice = voice;
 
         const isLast = i === items.length - 1;
@@ -302,7 +383,7 @@ export function BookReader({
 
       utterancesRef.current = created;
     },
-    [speechSupported, buildQueueItems, pickBritishVoice, clearRestartTimer],
+    [speechSupported, buildQueueItems, pickVoiceForLanguage, langOption.speechLang, clearRestartTimer],
   );
 
   const handleTogglePlayPause = () => {
@@ -362,15 +443,15 @@ export function BookReader({
     }
   };
 
-  // Stop active audio only when changing books, chapters, story mode, or unmounting (never cancel on fresh mount)
-  const prevChapterKeyRef = useRef<string>(`${bookNumber}-${chapter.number}-${storyMode}`);
+  // Stop active audio only when changing books, chapters, story mode, language, or unmounting (never cancel on fresh mount)
+  const prevChapterKeyRef = useRef<string>(`${bookNumber}-${chapter.number}-${storyMode}-${language}`);
   useEffect(() => {
-    const key = `${bookNumber}-${chapter.number}-${storyMode}`;
+    const key = `${bookNumber}-${chapter.number}-${storyMode}-${language}`;
     if (prevChapterKeyRef.current !== key) {
       prevChapterKeyRef.current = key;
       stopSpeech(false);
     }
-  }, [bookNumber, chapter.number, storyMode, stopSpeech]);
+  }, [bookNumber, chapter.number, storyMode, language, stopSpeech]);
 
   useEffect(() => {
     return () => {
@@ -410,7 +491,7 @@ export function BookReader({
               role="group"
               aria-label="Select book"
             >
-              {([1, 2] as const).map((num) => (
+              {([1, 2, 3] as const).map((num) => (
                 <button
                   key={num}
                   type="button"
@@ -475,17 +556,17 @@ export function BookReader({
                   {speechStatus === 'playing' ? (
                     <>
                       <Pause className="w-3.5 h-3.5" />
-                      <span>Pause</span>
+                      <span>{t.pause}</span>
                     </>
                   ) : speechStatus === 'paused' ? (
                     <>
                       <Play className="w-3.5 h-3.5" />
-                      <span>Resume</span>
+                      <span>{t.resume}</span>
                     </>
                   ) : (
                     <>
                       <Volume2 className="w-3.5 h-3.5 text-[#00583A] dark:text-emerald-400" />
-                      <span>Read Aloud</span>
+                      <span>{t.readAloud}</span>
                     </>
                   )}
                 </button>
@@ -602,7 +683,46 @@ export function BookReader({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           {/* Main Prose Column (70%) */}
           <article className="lg:col-span-8 max-w-2xl w-full mx-auto lg:mx-0">
-            <NztaSignHeader chapter={chapter} />
+            <NztaSignHeader
+              chapter={chapter}
+              titleOverride={activeTitle}
+              locationOverride={activeLocation}
+              chapterLabel={t.chapterWord}
+            />
+
+            {language !== 'en' && translationLoading && (
+              <div className="mt-5 flex items-center gap-2.5 rounded-md border border-[#00583A]/25 bg-[#00583A]/5 dark:bg-emerald-500/10 px-4 py-3 font-display text-xs font-semibold text-[#00583A] dark:text-emerald-300">
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                <span>
+                  {t.translatingChapter} {langOption.nativeName}…
+                </span>
+              </div>
+            )}
+
+            {language !== 'en' && translationError && (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-300/70 dark:border-amber-700/70 bg-amber-50/90 dark:bg-amber-950/40 px-4 py-3">
+                <div className="flex items-center gap-2 font-display text-xs font-medium text-amber-900 dark:text-amber-200">
+                  <Globe className="w-4 h-4 shrink-0" />
+                  <span>{translationError}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setTranslationRetryTick((n) => n + 1)}
+                    className="px-3 py-1.5 rounded bg-[#00583A] text-white font-display text-xs font-semibold hover:bg-[#00442D] transition-colors"
+                  >
+                    {t.retry}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onSwitchToEnglish}
+                    className="px-3 py-1.5 rounded border border-amber-400/70 font-display text-xs font-semibold text-amber-900 dark:text-amber-100 hover:bg-amber-100/70 dark:hover:bg-amber-900/40 transition-colors"
+                  >
+                    {t.readInEnglish}
+                  </button>
+                </div>
+              </div>
+            )}
 
             {/* Chapter Illustration */}
             {showImages && chapter.illustration && (
@@ -629,30 +749,19 @@ export function BookReader({
             <div className={`mt-7 space-y-5 font-serif ${FONT_SIZE_CLASSES[fontScale]}`}>
               {activeParagraphs.map((paragraph, idx) => {
                 const isFirst = idx === 0;
-                const isMidPullQuote =
-                  activeParagraphs.length >= 6 && idx === Math.floor(activeParagraphs.length / 2);
                 const isBeingSpoken = speechStatus !== 'idle' && spokenIndex === idx;
 
                 return (
-                  <div key={`${chapter.number}-p-${idx}`}>
-                    <p
-                      className={`${isFirst ? 'chapter-drop-cap' : ''} ${
-                        isBeingSpoken
-                          ? 'bg-[#00583A]/10 dark:bg-emerald-400/10 rounded-md px-3 py-1.5 -mx-3 transition-colors'
-                          : ''
-                      } text-pretty`}
-                    >
-                      {paragraph}
-                    </p>
-
-                    {isMidPullQuote && (
-                      <blockquote className="my-8 py-5 border-y border-stone-300/80 dark:border-stone-700/80 text-center px-4">
-                        <p className="font-serif italic text-xl sm:text-2xl leading-snug text-stone-800 dark:text-stone-200">
-                          “{chapter.pullQuote.replace(/^[“"]|[”"]$/g, '')}”
-                        </p>
-                      </blockquote>
-                    )}
-                  </div>
+                  <p
+                    key={`${chapter.number}-p-${idx}`}
+                    className={`${isFirst ? 'chapter-drop-cap' : ''} ${
+                      isBeingSpoken
+                        ? 'bg-[#00583A]/10 dark:bg-emerald-400/10 rounded-md px-3 py-1.5 -mx-3 transition-colors'
+                        : ''
+                    } text-pretty`}
+                  >
+                    {paragraph}
+                  </p>
                 );
               })}
             </div>
@@ -670,7 +779,7 @@ export function BookReader({
                   }`}
                 >
                   <Check className="w-4 h-4" />
-                  {isRead ? 'Chapter Completed' : 'Mark Chapter Read'}
+                  {isRead ? t.chapterCompleted : t.markChapterRead}
                 </button>
 
                 <button
@@ -678,7 +787,7 @@ export function BookReader({
                   onClick={onOpenContents}
                   className="font-display text-xs font-semibold text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white underline-offset-4 hover:underline whitespace-nowrap"
                 >
-                  All {activeBookChapters.length} Chapters
+                  {t.allChapters} {activeBookChapters.length} {t.chaptersWord}
                 </button>
               </div>
 
@@ -691,7 +800,7 @@ export function BookReader({
                   >
                     <span className="font-display text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 inline-flex items-center gap-1">
                       <ChevronLeft className="w-3.5 h-3.5" />
-                      Previous · Ch. {prevChapter.number}
+                      {t.previous} · {t.chapterWord} {prevChapter.number}
                     </span>
                     <p className="font-display text-base font-bold mt-1 text-stone-900 dark:text-stone-100 group-hover:text-[#00583A] dark:group-hover:text-emerald-400 truncate">
                       {prevChapter.title}
@@ -708,7 +817,7 @@ export function BookReader({
                     className="text-left sm:text-right p-4 rounded-lg border border-stone-200 dark:border-stone-800 hover:border-[#00583A] dark:hover:border-emerald-500 transition-colors group"
                   >
                     <span className="font-display text-xs font-semibold uppercase tracking-wider text-[#00583A] dark:text-emerald-400 inline-flex items-center gap-1">
-                      Next · Ch. {nextChapter.number}
+                      {t.next} · {t.chapterWord} {nextChapter.number}
                       <ChevronRight className="w-3.5 h-3.5" />
                     </span>
                     <p className="font-display text-base font-bold mt-1 text-stone-900 dark:text-stone-100 group-hover:text-[#00583A] dark:group-hover:text-emerald-400 truncate">
@@ -718,10 +827,10 @@ export function BookReader({
                 ) : (
                   <div className="p-4 rounded-lg border border-stone-200 dark:border-stone-800 sm:text-right">
                     <span className="font-display text-xs font-semibold uppercase tracking-wider text-[#00583A] dark:text-emerald-400">
-                      {bookNumber === 2 ? 'The End · Book 2' : 'The End'}
+                      {bookNumber === 2 ? `${t.theEnd} · Book 2` : t.theEnd}
                     </span>
                     <p className="font-display text-base font-bold mt-1">
-                      {bookNumber === 2 ? 'Merry Christmas from Ellery' : 'Back Safely in Ellery'}
+                      {bookNumber === 2 ? t.book2EndNote : t.book1EndNote}
                     </p>
                   </div>
                 )}
@@ -733,11 +842,11 @@ export function BookReader({
           <aside className="lg:col-span-4 space-y-8 lg:sticky lg:top-24">
             <div className="border-t border-stone-300/80 dark:border-stone-800 pt-5">
               <p className="font-display text-xs font-semibold uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 mb-4">
-                Reader’s Margin Notes
+                {t.marginNotes}
               </p>
               <dl className="space-y-5">
-                {chapter.marginNotes.map((note) => (
-                  <div key={note.label} className="pb-4 border-b border-stone-200/80 dark:border-stone-800/80 last:border-b-0 last:pb-0">
+                {activeMarginNotes.map((note, idx) => (
+                  <div key={`${note.label}-${idx}`} className="pb-4 border-b border-stone-200/80 dark:border-stone-800/80 last:border-b-0 last:pb-0">
                     <dt className="font-display text-xs font-bold uppercase tracking-wider text-[#00583A] dark:text-emerald-400 mb-1">
                       {note.label}
                     </dt>

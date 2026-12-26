@@ -1,17 +1,32 @@
 import { useEffect, useState } from 'react';
 import { X, ChevronLeft, ChevronRight, ArrowUpRight, Maximize2, Image as ImageIcon } from 'lucide-react';
 import { CHAPTERS } from '../data/chapters';
+import { BOOK2_CHAPTERS } from '../data/book2Chapters';
 import { ResilientImage } from './ResilientImage';
 
 interface GalleryViewProps {
   showImages: boolean;
+  initialBook?: 1 | 2 | 3;
   onOpenSettings: () => void;
-  onSelectChapter: (chapterNum: number) => void;
+  onSelectChapter: (chapterNum: number, bookNumber: 1 | 2 | 3) => void;
 }
 
-export function GalleryView({ showImages, onOpenSettings, onSelectChapter }: GalleryViewProps) {
-  const illustratedChapters = CHAPTERS.filter((ch) => Boolean(ch.illustration));
+export function GalleryView({
+  showImages,
+  initialBook = 1,
+  onOpenSettings,
+  onSelectChapter,
+}: GalleryViewProps) {
+  const normalizedInitialBook: 1 | 2 = initialBook === 2 ? 2 : 1;
+  const [galleryBook, setGalleryBook] = useState<1 | 2>(normalizedInitialBook);
+  const sourceChapters = galleryBook === 2 ? BOOK2_CHAPTERS : CHAPTERS;
+  const illustratedChapters = sourceChapters.filter((ch) => Boolean(ch.illustration));
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    setGalleryBook(initialBook === 2 ? 2 : 1);
+    setActiveIndex(null);
+  }, [initialBook]);
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -35,6 +50,13 @@ export function GalleryView({ showImages, onOpenSettings, onSelectChapter }: Gal
   }, [activeIndex, illustratedChapters.length]);
 
   const activeItem = activeIndex !== null ? illustratedChapters[activeIndex] : null;
+  const book1Count = CHAPTERS.filter((ch) => Boolean(ch.illustration)).length;
+  const book2Count = BOOK2_CHAPTERS.filter((ch) => Boolean(ch.illustration)).length;
+
+  const handleSwitchGalleryBook = (book: 1 | 2) => {
+    setGalleryBook(book);
+    setActiveIndex(null);
+  };
 
   if (!showImages) {
     return (
@@ -62,15 +84,47 @@ export function GalleryView({ showImages, onOpenSettings, onSelectChapter }: Gal
   return (
     <section className="max-w-6xl mx-auto px-4 sm:px-8 py-12">
       <div className="border-b border-stone-200 dark:border-stone-800 pb-8 mb-10">
-        <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-3">
-          Illustrated Plates · Archival Catalogue
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400">
+            Illustrated Plates · Book {galleryBook} Catalogue
+          </p>
+          <div
+            className="inline-flex items-center gap-1 p-1 bg-stone-200/75 dark:bg-stone-800 rounded-lg"
+            role="group"
+            aria-label="Select book gallery"
+          >
+            <button
+              type="button"
+              onClick={() => handleSwitchGalleryBook(1)}
+              className={`px-3.5 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                galleryBook === 1
+                  ? 'bg-[#00583A] text-white shadow-xs'
+                  : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+              }`}
+            >
+              Book 1 ({book1Count} Plates)
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSwitchGalleryBook(2)}
+              className={`px-3.5 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                galleryBook === 2
+                  ? 'bg-[#00583A] text-white shadow-xs'
+                  : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+              }`}
+            >
+              Book 2 ({book2Count} Plates)
+            </button>
+          </div>
+        </div>
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
           <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100 [text-wrap:balance]">
             Storybook Illustrations Gallery
           </h2>
           <p className="font-serif text-sm text-stone-600 dark:text-stone-400 max-w-md">
-            Eight storybook scenes and photographs accompanying Oscar’s journey. Click any plate to inspect it at full scale or open its chapter.
+            {galleryBook === 2
+              ? `${book2Count} storybook scenes and photographs from Book 2: Nightbramble to Christmas on Broadway. Click any plate to inspect it or open its chapter.`
+              : `${book1Count} storybook scenes and photographs accompanying Oscar’s first journey. Click any plate to inspect it at full scale or open its chapter.`}
           </p>
         </div>
       </div>
@@ -80,7 +134,7 @@ export function GalleryView({ showImages, onOpenSettings, onSelectChapter }: Gal
           const ill = ch.illustration!;
           return (
             <article
-              key={ch.number}
+              key={`${galleryBook}-${ch.number}`}
               className="bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 rounded-lg overflow-hidden flex flex-col justify-between"
             >
               <div className="p-4 sm:p-5 bg-[#F1EDE5] dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 relative group">
@@ -129,7 +183,7 @@ export function GalleryView({ showImages, onOpenSettings, onSelectChapter }: Gal
                   </button>
                   <button
                     type="button"
-                    onClick={() => onSelectChapter(ch.number)}
+                    onClick={() => onSelectChapter(ch.number, galleryBook)}
                     className="inline-flex items-center gap-1.5 font-display text-xs font-semibold text-[#00583A] dark:text-emerald-400 hover:underline whitespace-nowrap shrink-0"
                   >
                     Read Chapter {ch.number}
@@ -214,7 +268,7 @@ export function GalleryView({ showImages, onOpenSettings, onSelectChapter }: Gal
                   onClick={() => {
                     const chNum = activeItem.number;
                     setActiveIndex(null);
-                    onSelectChapter(chNum);
+                    onSelectChapter(chNum, galleryBook);
                   }}
                   className="px-4 py-2 rounded bg-[#00583A] hover:bg-[#00442D] text-white font-display text-xs font-semibold whitespace-nowrap"
                 >
