@@ -259,7 +259,7 @@ export function SettingsView({
       <div className="space-y-8">
         {languageCard}
 
-        {/* Setting 1: Story Version (Original Story / Edited Story) */}
+        {/* Setting 1: Story Version (FIRST EDITION / SECOND EDITION) */}
         <div className="bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 rounded-lg p-6 sm:p-7">
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
             <div className="space-y-2 max-w-xl">
@@ -270,10 +270,10 @@ export function SettingsView({
                 </span>
               </div>
               <h3 className="font-display text-xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                Original Story or Edited Story
+                FIRST EDITION or SECOND EDITION
               </h3>
               <p className="font-serif text-sm leading-relaxed text-stone-600 dark:text-stone-400">
-                Choose between the <strong>Original Story</strong> (default, preserving Chapters 1–12 word-for-word as written) or the <strong>Edited Story</strong> (revised New Zealand English grammar and punctuation). Both editions include Chapters 13–20 and apply to the PDF export.
+                Choose between <strong>FIRST EDITION</strong> (default, preserving Chapters 1–12 word-for-word as written) or <strong>SECOND EDITION</strong> (revised New Zealand English grammar and punctuation). Both editions include Chapters 13–20 and apply to the PDF export.
               </p>
             </div>
 
@@ -291,7 +291,7 @@ export function SettingsView({
                     : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
-                Original Story
+                FIRST EDITION
               </button>
               <button
                 type="button"
@@ -302,7 +302,7 @@ export function SettingsView({
                     : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
                 }`}
               >
-                Edited Story
+                SECOND EDITION
               </button>
             </div>
           </div>

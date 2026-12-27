@@ -9,6 +9,7 @@ import {
   Image as ImageIcon,
   List,
   SlidersHorizontal,
+  X,
 } from 'lucide-react';
 import { CHAPTERS, COVER_ILLUSTRATION, type StoryMode } from './data/chapters';
 import { BOOK2_CHAPTERS, BOOK2_COVER_ILLUSTRATION } from './data/book2Chapters';
@@ -178,11 +179,23 @@ export default function App() {
 
   const [settingsUnlocked, setSettingsUnlocked] = useState<boolean>(false);
   const [partFilter, setPartFilter] = useState<string>('All Parts');
+  const [showPdfChooser, setShowPdfChooser] = useState<boolean>(false);
   const [pdfState, setPdfState] = useState<{
     generating: boolean;
     status: string;
     error: string | null;
   }>({ generating: false, status: '', error: null });
+
+  useEffect(() => {
+    if (!showPdfChooser) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowPdfChooser(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showPdfChooser]);
 
   useEffect(() => {
     if (paperTheme === 'night') {
@@ -367,15 +380,21 @@ export default function App() {
     setLanguage('en');
   };
 
-  const handleDownloadPdf = async () => {
+  const handleDownloadPdf = () => {
     if (pdfState.generating) return;
+    setShowPdfChooser(true);
+  };
+
+  const startDownloadPdf = async (chosenBook: BookNumber) => {
+    if (pdfState.generating) return;
+    setShowPdfChooser(false);
     setPdfState({ generating: true, status: 'Preparing PDF…', error: null });
     try {
       await generateBookPdf(
         (_step, _total, status) => {
           setPdfState({ generating: true, status, error: null });
         },
-        { showImages, storyMode, bookNumber: activeBook },
+        { showImages, storyMode, bookNumber: chosenBook },
       );
       setPdfState({ generating: false, status: '', error: null });
     } catch {
@@ -583,7 +602,7 @@ export default function App() {
                           ? `Book 3 · Chapters 1–${BOOK3_CHAPTERS.length}`
                           : activeBook === 2
                             ? `Book 2 · Chapters 1–${BOOK2_CHAPTERS.length}`
-                            : `${showImages ? 'Illustrated Edition' : 'Text-Only Edition'} · ${storyMode === 'original' ? 'Original Story' : 'Edited Story'}`}
+                            : `${showImages ? 'Illustrated Edition' : 'Text-Only Edition'} · ${storyMode === 'original' ? 'FIRST EDITION' : 'SECOND EDITION'}`}
                       </p>
                     </div>
 
@@ -638,7 +657,7 @@ export default function App() {
                           ? `Complete ${BOOK3_CHAPTERS.length}-chapter edition of Book 3 with ${showImages ? 'twelve photorealistic story illustrations, ' : 'text-only mode active, '}Read Aloud mode, and instant Book 3 PDF download.`
                           : activeBook === 2
                             ? `Complete ${BOOK2_CHAPTERS.length}-chapter edition of Book 2 with ${showImages ? 'six story illustrations, ' : 'text-only mode active, '}British-accent Read Aloud mode, and instant Raleway-titled PDF download.`
-                            : `Complete 20-chapter edition with switchable Original Story and Edited New Zealand English text, ${showImages ? 'eight story illustrations, ' : 'text-only mode active, '}and instant Raleway-titled PDF download.`}
+                            : `Complete 20-chapter edition with switchable FIRST EDITION and SECOND EDITION New Zealand English text, ${showImages ? 'eight story illustrations, ' : 'text-only mode active, '}and instant Raleway-titled PDF download.`}
                     </p>
                   </div>
 
@@ -1093,7 +1112,7 @@ export default function App() {
           <div>
             <span className="font-bold text-stone-900 dark:text-stone-200">Oscar Jones</span>
             <span className="mx-2" aria-hidden="true">·</span>
-            <span>Book {activeBook} · {storyMode === 'original' ? 'Original Story' : 'Edited Edition'} · {showImages ? 'Images On' : 'No Images'}</span>
+            <span>Book {activeBook} · {storyMode === 'original' ? 'FIRST EDITION' : 'SECOND EDITION'} · {showImages ? 'Images On' : 'No Images'}</span>
           </div>
           <div className="flex flex-wrap items-center gap-5">
             <button
@@ -1148,6 +1167,115 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* Choose Book 1, Book 2, or Book 3 PDF Modal */}
+      {showPdfChooser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pdf-chooser-title"
+          onClick={() => setShowPdfChooser(false)}
+        >
+          <div
+            className="w-full max-w-lg bg-[#FBF9F5] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl shadow-2xl overflow-hidden"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="px-6 py-5 border-b border-stone-200 dark:border-stone-800 flex items-start justify-between gap-4">
+              <div>
+                <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-1">
+                  Download PDF
+                </p>
+                <h2
+                  id="pdf-chooser-title"
+                  className="font-display text-xl font-bold tracking-tight text-stone-900 dark:text-stone-100"
+                >
+                  Choose a book to download
+                </h2>
+                <p className="font-serif text-sm text-stone-600 dark:text-stone-400 mt-1">
+                  Select Book 1, Book 2, or Book 3 to export as a full-cover illustrated PDF.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPdfChooser(false)}
+                aria-label="Close PDF book selector"
+                className="p-1.5 rounded-md text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-3">
+              {(
+                [
+                  {
+                    book: 1 as BookNumber,
+                    title: 'Book 1',
+                    subtitle: `Ellery to Nightbramble · Chapters 1–${CHAPTERS.length} (${storyMode === 'original' ? 'FIRST EDITION' : 'SECOND EDITION'})`,
+                  },
+                  {
+                    book: 2 as BookNumber,
+                    title: 'Book 2',
+                    subtitle: `Nightbramble to Christmas on Broadway · Chapters 1–${BOOK2_CHAPTERS.length}`,
+                  },
+                  {
+                    book: 3 as BookNumber,
+                    title: 'Book 3',
+                    subtitle: `Moonspire Magic, The Five-Storey Castle & 2027 · Chapters 1–${BOOK3_CHAPTERS.length}`,
+                  },
+                ]
+              ).map(({ book, title, subtitle }) => {
+                const isCurrent = activeBook === book;
+                return (
+                  <button
+                    key={book}
+                    type="button"
+                    onClick={() => startDownloadPdf(book)}
+                    className={`w-full text-left px-4 py-3.5 rounded-lg border transition-colors flex items-center justify-between gap-4 group ${
+                      isCurrent
+                        ? 'border-[#00583A] bg-[#00583A]/5 dark:border-emerald-500 dark:bg-emerald-950/30'
+                        : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950/40 hover:border-[#00583A] dark:hover:border-emerald-500'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-display text-base font-bold text-stone-900 dark:text-stone-100">
+                          {title}
+                        </span>
+                        {isCurrent && (
+                          <span className="font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-[#00583A] dark:text-emerald-400">
+                            Currently Reading
+                          </span>
+                        )}
+                      </div>
+                      <p className="font-serif text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-0.5">
+                        {subtitle}
+                      </p>
+                    </div>
+                    <span className="shrink-0 w-9 h-9 rounded-md bg-[#00583A] text-white inline-flex items-center justify-center group-hover:bg-[#00442D] transition-colors">
+                      <Download className="w-4 h-4" />
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="px-6 py-3.5 bg-stone-100/80 dark:bg-stone-950/50 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3">
+              <span className="font-display text-xs text-stone-500 dark:text-stone-400">
+                {showImages ? 'Cover & illustrations included' : 'Text-only PDF mode'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowPdfChooser(false)}
+                className="px-3.5 py-1.5 rounded-md font-display text-xs font-semibold text-stone-700 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800 transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

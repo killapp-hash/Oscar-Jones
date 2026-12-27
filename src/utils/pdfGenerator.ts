@@ -265,12 +265,12 @@ export async function generateBookPdf(
 
   const editionLabel =
     bookNumber === 3
-      ? 'Book 3 · Complete Chapters 1–20'
+      ? 'Book 3 · Aaron L.'
       : bookNumber === 2
-        ? 'Book 2 · Complete Chapters 1–20'
+        ? 'Book 2 · Aaron L.'
         : storyMode === 'original'
-          ? 'Original Story Edition (Chapters 1–12 Original · Chapters 13–20 Continuation)'
-          : 'Edited Edition · New Zealand English';
+          ? 'FIRST EDITION · Aaron L.'
+          : 'Aaron L.';
 
   // Page 1: Full-Bleed Cover Photo with Title in Front (or clean ink page if text-only)
   let renderedFullCover = false;
