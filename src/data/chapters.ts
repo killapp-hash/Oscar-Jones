@@ -824,7 +824,7 @@ export const CHAPTERS: Chapter[] = [
       '“No fair!” groaned a zombie in a tilted glitter hat. “We hadn’t even reached the pass-the-parcel round!”',
       '“The party’s over, chaps,” Inspector Bramwell announced firmly. “One hundred and thirty-four years of midnight littering is quite enough. You’re off to Wikkidary!”',
       'Holding glowing storm lanterns aloft, the Nightbramble Police Department officers, the cheering residents, and Oscar marched the grumbling ghosts and zombies along the winding forest road to Wikkidary Prison—a towering stone fortress reinforced with cold-iron gates that no ghost could drift through. The warden signed the ledger, swung open the massive oak doors, and promised the prisoners plenty of quiet reading time and zero confetti.',
-      'Walking back under the stars, the villagers insisted on throwing a proper, tidy supper for Oscar, and Inspector Bramwell pinned a shiny brass Junior Constable badge onto his jacket before sending him off to a soft bed at the inn.',
+      'Walking back under the stars, the villagers insisted on throwing a proper, tidy supper for Oscar, and Inspector Bramwell pinned a shiny brass Junior Constable badge onto his jacket before insisting he sleep over in the cosy spare room at his house.',
     ],
   },
   {
@@ -856,9 +856,9 @@ export const CHAPTERS: Chapter[] = [
       },
     ],
     paragraphs: [
-      'When Oscar woke the next morning and glanced at the calendar hanging beside the inn desk, his heart gave a sudden leap. Seven full days had passed since he had stumbled into Moonspire—meaning the once-a-week Purple Line train was finally due to depart back toward the ordinary world.',
+      'After a deep, peaceful sleep in the cosy spare room at Inspector Bramwell’s house—tucked beneath a thick patchwork quilt while a brass clock ticked softly on the mantelpiece—Oscar woke the next morning to the smell of warm toast drifting up the stairs. When he glanced at the wall calendar hanging beside Bramwell’s desk, his heart gave a sudden leap. Seven full days had passed since he had stumbled into Moonspire—meaning the once-a-week Purple Line train was finally due to depart back toward the ordinary world.',
       'All at once, a wave of homesickness washed over him. He missed Danny pestering him for comic money at Ander’s Books. He missed his mum humming pop songs in the kitchen, and he even missed Mr Jones grumbling about Auckland traffic and firing up all three pizza ovens at once.',
-      'He checked his jacket pockets—making sure his tiny copper Route 1 double-decker bus and his brass Nightbramble badge were tucked safely inside—and hurried down to the cobblestone square just as the morning flying triple-decker bus rolled in.',
+      'He thanked Inspector Bramwell warmly over a quick cup of cocoa, checked his jacket pockets—making sure his tiny copper Route 1 double-decker bus and his brass Nightbramble badge were tucked safely inside—and hurried down to the cobblestone square just as the morning flying triple-decker bus rolled in.',
       'The baker waved from his doorway, and Inspector Bramwell tipped his helmet as Oscar climbed up to the top deck. With a smooth rush of wind beneath its wings, the bus lifted away from the quiet, tidy village and glided back down through the morning clouds toward the City Centre.',
       'Touching down beside Copper Street, Oscar caught one last peaceful glimpse of Silvertide Harbour sparkling cleanly blue in the sunshine, then marched straight toward the forty-platform City Centre Train Station to begin his trip home.',
     ],

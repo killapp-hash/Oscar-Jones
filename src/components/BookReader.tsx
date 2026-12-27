@@ -732,10 +732,10 @@ export function BookReader({
                     src={chapter.illustration.src}
                     alt={chapter.illustration.alt}
                     fallbackTitle={chapter.title}
-                    className={`w-full rounded object-cover ${
+                    className={`w-full rounded ${
                       chapter.illustration.aspect === '3:4'
-                        ? 'max-h-[520px] object-top'
-                        : 'max-h-[420px]'
+                        ? 'max-w-md mx-auto max-h-[640px] object-contain'
+                        : 'h-auto max-h-[480px] object-contain'
                     }`}
                   />
                 </div>

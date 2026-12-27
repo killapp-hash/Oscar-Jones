@@ -1,4 +1,12 @@
-import type { Chapter } from './chapters';
+import type { Chapter, ChapterIllustration } from './chapters';
+
+export const BOOK2_COVER_ILLUSTRATION: ChapterIllustration = {
+  src: '/src/assets/images/book2_cover_maze.jpg',
+  alt: 'Painterly illustration of Barnaby the Bored Wizard’s towering stone-and-ivy maze surrounding the glowing Blue Portal at the edge of Nightbramble.',
+  caption: 'Book 2 Cover — The Wizard’s Maze and the glowing Blue Portal guarding the path back to Ellery.',
+  figureNumber: 'Cover Plate',
+  aspect: '3:4',
+};
 
 export const BOOK2_CHAPTERS: Chapter[] = [
   {
@@ -242,7 +250,7 @@ export const BOOK2_CHAPTERS: Chapter[] = [
       '“Remember the rule,” Briggs whispered, holding Oscar gently back behind a thick stone marker well clear of the dirt. “Touch even one while walking, and you’re dead. Stay behind the line and throw.”',
       'Oscar pulled the first cyan flask from the crate, balanced it in his palm, and watched the nearest cluster of three spikes patrol left… pause… and zip right.',
       'Lead the shot, Oscar reminded himself. Throw where they’re going to be, not where they were.',
-      'He stepped to the edge of the stone marker, aimed two feet ahead of the lead spike, and hurled the bottle as hard as he could.',
+      'He stepped to the edge of the stone marker, aimed half a metre ahead of the lead spike, and hurled the bottle as hard as he could.',
       'CRASH!',
       'Glass shattered across the dirt. Cyan potion splashed everywhere—and the instant a single sparkling drop touched the three moving spikes, they shrieked like kettles, fizzed violently into neon foam, and crumbled into harmless grey dust.',
       '“Bullseye!” cheered Finch.',
@@ -319,7 +327,7 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     ],
     paragraphs: [
       'The cool stone cavern beneath Ellery smelled just the same as when he’d left it.',
-      'Oscar climbed steadily back up the spiral stone steps, nudged the wooden trapdoor open an inch to check the coast was clear, and squeezed himself back out into the dim back corner of Ander’s Books—carefully sliding the rug and the stack of encyclopaedias right back where they belonged.',
+      'Oscar climbed steadily back up the spiral stone steps, nudged the wooden trapdoor open a couple of centimetres to check the coast was clear, and squeezed himself back out into the dim back corner of Ander’s Books—carefully sliding the rug and the stack of encyclopaedias right back where they belonged.',
       'He glanced over at the grandfather clock ticking softly by the front stairs. 3:14 p.m.',
       'He had stepped down into the trapdoor at 3:12 p.m. Just like his seven-day trip to Moonspire, Ellery’s time was completely BTN—Back to Normal. Outside the castle-shaped window, cars rolled lazily down Broadway as if he’d never left town at all.',
       'Suddenly remembering why he’d walked into the shop in the first place, Oscar picked out a crisp paperback adventure novel about lost underground cities from the front shelf and sidled sideways up to the counter.',

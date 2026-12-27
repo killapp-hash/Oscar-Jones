@@ -11,8 +11,8 @@ interface AboutAuthorViewProps {
 const AUTHOR_PLAN_ITEMS = [
   { book: 'BOOK 1', note: 'Published November' },
   { book: 'BOOK 2', note: '(XMAS Special) Published 26th December' },
-  { book: 'BOOK 3', note: 'First 4/20 Chapters available (I think it will be published in January)' },
-  { book: 'BOOK 4', note: 'Hopefully I don’t run out of ideas LOL' },
+  { book: 'BOOK 3', note: 'Complete 20/20 Chapters available' },
+  { book: 'BOOK 4', note: 'There is no plan yet for book four.' },
 ];
 
 export function AboutAuthorView({
@@ -44,7 +44,6 @@ export function AboutAuthorView({
       <article className="max-w-2xl">
         <div className="space-y-5 font-serif text-[18px] leading-[1.82] text-stone-800 dark:text-stone-200">
           <p className="chapter-drop-cap text-pretty">{t.authorBio1}</p>
-          <p className="text-pretty">{t.authorBio2}</p>
         </div>
 
         <div className="mt-8">

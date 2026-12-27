@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { X, ChevronLeft, ChevronRight, ArrowUpRight, Maximize2, Image as ImageIcon } from 'lucide-react';
 import { CHAPTERS } from '../data/chapters';
 import { BOOK2_CHAPTERS } from '../data/book2Chapters';
+import { BOOK3_CHAPTERS } from '../data/book3Chapters';
 import { ResilientImage } from './ResilientImage';
 
 interface GalleryViewProps {
@@ -17,14 +18,14 @@ export function GalleryView({
   onOpenSettings,
   onSelectChapter,
 }: GalleryViewProps) {
-  const normalizedInitialBook: 1 | 2 = initialBook === 2 ? 2 : 1;
-  const [galleryBook, setGalleryBook] = useState<1 | 2>(normalizedInitialBook);
-  const sourceChapters = galleryBook === 2 ? BOOK2_CHAPTERS : CHAPTERS;
+  const [galleryBook, setGalleryBook] = useState<1 | 2 | 3>(initialBook);
+  const sourceChapters =
+    galleryBook === 3 ? BOOK3_CHAPTERS : galleryBook === 2 ? BOOK2_CHAPTERS : CHAPTERS;
   const illustratedChapters = sourceChapters.filter((ch) => Boolean(ch.illustration));
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    setGalleryBook(initialBook === 2 ? 2 : 1);
+    setGalleryBook(initialBook);
     setActiveIndex(null);
   }, [initialBook]);
 
@@ -52,8 +53,9 @@ export function GalleryView({
   const activeItem = activeIndex !== null ? illustratedChapters[activeIndex] : null;
   const book1Count = CHAPTERS.filter((ch) => Boolean(ch.illustration)).length;
   const book2Count = BOOK2_CHAPTERS.filter((ch) => Boolean(ch.illustration)).length;
+  const book3Count = BOOK3_CHAPTERS.filter((ch) => Boolean(ch.illustration)).length;
 
-  const handleSwitchGalleryBook = (book: 1 | 2) => {
+  const handleSwitchGalleryBook = (book: 1 | 2 | 3) => {
     setGalleryBook(book);
     setActiveIndex(null);
   };
@@ -89,7 +91,7 @@ export function GalleryView({
             Illustrated Plates · Book {galleryBook} Catalogue
           </p>
           <div
-            className="inline-flex items-center gap-1 p-1 bg-stone-200/75 dark:bg-stone-800 rounded-lg"
+            className="inline-flex flex-wrap items-center gap-1 p-1 bg-stone-200/75 dark:bg-stone-800 rounded-lg"
             role="group"
             aria-label="Select book gallery"
           >
@@ -115,6 +117,17 @@ export function GalleryView({
             >
               Book 2 ({book2Count} Plates)
             </button>
+            <button
+              type="button"
+              onClick={() => handleSwitchGalleryBook(3)}
+              className={`px-3.5 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                galleryBook === 3
+                  ? 'bg-[#00583A] text-white shadow-xs'
+                  : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+              }`}
+            >
+              Book 3 ({book3Count} Plates)
+            </button>
           </div>
         </div>
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
@@ -122,9 +135,11 @@ export function GalleryView({
             Storybook Illustrations Gallery
           </h2>
           <p className="font-serif text-sm text-stone-600 dark:text-stone-400 max-w-md">
-            {galleryBook === 2
-              ? `${book2Count} storybook scenes and photographs from Book 2: Nightbramble to Christmas on Broadway. Click any plate to inspect it or open its chapter.`
-              : `${book1Count} storybook scenes and photographs accompanying Oscar’s first journey. Click any plate to inspect it at full scale or open its chapter.`}
+            {galleryBook === 3
+              ? `${book3Count} photorealistic scenes from Book 3: New Year’s Eve, Moonspire magic, the five-storey castle, and Albert’s journey home. Click any plate to inspect it or open its chapter.`
+              : galleryBook === 2
+                ? `${book2Count} storybook scenes and photographs from Book 2: Nightbramble to Christmas on Broadway. Click any plate to inspect it or open its chapter.`
+                : `${book1Count} storybook scenes and photographs accompanying Oscar’s first journey. Click any plate to inspect it at full scale or open its chapter.`}
           </p>
         </div>
       </div>
@@ -148,7 +163,11 @@ export function GalleryView({
                     src={ill.src}
                     alt={ill.alt}
                     fallbackTitle={ch.title}
-                    className="w-full h-72 object-cover rounded transition-transform duration-300 group-hover:scale-[1.015]"
+                    className={`w-full aspect-video rounded transition-transform duration-300 group-hover:scale-[1.015] ${
+                      ill.aspect === '3:4'
+                        ? 'object-contain bg-stone-200/60 dark:bg-stone-950/60'
+                        : 'object-cover'
+                    }`}
                   />
                   <span className="absolute bottom-3 right-3 bg-stone-900/80 text-white p-2 rounded opacity-90 group-hover:opacity-100 transition-opacity">
                     <Maximize2 className="w-4 h-4" />

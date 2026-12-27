@@ -1,0 +1,295 @@
+import { useState } from 'react';
+import { BookOpen } from 'lucide-react';
+import { ResilientImage } from './ResilientImage';
+
+type BookNumber = 1 | 2 | 3;
+
+interface CharactersViewProps {
+  showImages: boolean;
+  onSelectChapter: (chapterNumber: number, book: BookNumber) => void;
+}
+
+interface CharacterEntry {
+  name: string;
+  initials: string;
+  role: string;
+  home: string;
+  books: BookNumber[];
+  description: string;
+  highlights: string;
+  portrait?: string;
+  portraitAlt?: string;
+  firstAppearance: { book: BookNumber; chapter: number; label: string };
+}
+
+const CHARACTERS: CharacterEntry[] = [
+  {
+    name: 'Oscar Jones',
+    initials: 'OJ',
+    role: 'Age 11 · Main Explorer',
+    home: 'Ellery, New Zealand',
+    books: [1, 2, 3],
+    description:
+      'Blonde-haired, curious, and always ready for a trip through a hidden doorway. Oscar wears ordinary clothes—a dark blue Oxford shirt and black shorts—loves road trips and pizza, and keeps the secret of the Blue Portal safe.',
+    highlights: 'Emerald Broom · Rusty patterned wand · Route 1 copper mini bus',
+    portrait: '/src/assets/images/oscar_solo_rooftop_broom_1798325901426.jpg',
+    portraitAlt: 'Blonde-haired Oscar in a dark blue Oxford shirt and black shorts flying solo on his Emerald Broom over Moonspire’s rooftops toward the clock tower and viaduct.',
+    firstAppearance: { book: 1, chapter: 2, label: 'Book 1 · Ch. 2' },
+  },
+  {
+    name: 'Albert McNeil',
+    initials: 'AM',
+    role: 'Age 12 · Year 7 Wizard',
+    home: 'Moonspire Region (Five-Storey Castle)',
+    books: [3],
+    description:
+      'A friendly young wizard who just finished Year 7 at Moonspire Intermediate, wearing his white suit, black jacket, and blue-and-green tie. He built the secret Blue Portal under Ander’s Books and lives in a castle-looking five-storey stone home measuring 42.145 sqm on every floor.',
+    highlights: 'Knows Skipikii!, Spray-Scrawl!, Stop-Point! (7.23s), and Green-Drop!',
+    portrait: '/src/assets/images/albert_castle_broom_higher_smaller_1798338989250.jpg',
+    portraitAlt: 'Albert McNeil wearing a dark ST. GERMAIN hoodie flying high on his wooden broomstick beside his five-storey stone castle home.',
+    firstAppearance: { book: 3, chapter: 7, label: 'Book 3 · Ch. 7' },
+  },
+  {
+    name: 'Danny Jones',
+    initials: 'DJ',
+    role: 'Age 8 · Oscar’s Little Brother',
+    home: 'Ellery, New Zealand',
+    books: [1, 2, 3],
+    description:
+      'Boundless energy, giant grins, and always asking Oscar for pocket money at Ander’s Books. Danny loves burgers and chips from Terracoat and BurgerFuel, collects toy buses, and treasures his glowing green 2027 lucky stone.',
+    highlights: 'Reindeer-kid fan of the Broadway fire show · Lego bus collector',
+    firstAppearance: { book: 1, chapter: 2, label: 'Book 1 · Ch. 2' },
+  },
+  {
+    name: 'Mr Jones',
+    initials: 'MJ',
+    role: 'Dad · Chef & Restaurant Owner',
+    home: 'Ellery, New Zealand',
+    books: [1, 2, 3],
+    description:
+      'Tall and broad with a big moustache and deep voice, Mr Jones owns Terracoat restaurant and loves oven-fired pizza so much the family home has three pizza ovens. He buys heaps of books even if he doesn’t finish most of them.',
+    highlights: 'Terracoat owner · Fast pizza eater · Weekend walk leader',
+    firstAppearance: { book: 1, chapter: 2, label: 'Book 1 · Ch. 2' },
+  },
+  {
+    name: 'Mrs Jones',
+    initials: 'SJ',
+    role: 'Mum · Artist & Reader',
+    home: 'Ellery, New Zealand',
+    books: [1, 2, 3],
+    description:
+      'Tall, calm, and sharp-eyed, Mrs Jones is an artist who actually reads every book she buys, listens to pop songs, helps at Terracoat, and gently keeps Mr Jones from booking the wrong hotel or eating too much junk food.',
+    highlights: 'Painter · Book lover · Family trip planner',
+    firstAppearance: { book: 1, chapter: 2, label: 'Book 1 · Ch. 2' },
+  },
+  {
+    name: 'Mr Ander',
+    initials: 'MA',
+    role: 'Owner · Ander’s Books',
+    home: 'Broadway, Ellery',
+    books: [1, 2, 3],
+    description:
+      'The quiet, spectacled owner of Ellery’s narrow two-storey castle-shaped bookshop. Above ground it smells of crisp paperbacks and stationery; down its hidden cellar stairs glows the secret sapphire-blue portal to Moonspire.',
+    highlights: 'Two-storey castle bookshop · Gateway to the Blue Portal',
+    firstAppearance: { book: 1, chapter: 1, label: 'Book 1 · Ch. 1' },
+  },
+  {
+    name: 'Inspector Bramwell',
+    initials: 'IB',
+    role: 'Lead Officer · Nightbramble Police',
+    home: 'Nightbramble',
+    books: [1],
+    description:
+      'A brisk, good-natured police officer in a navy cloak and brass-buttoned helmet. He teams up with Oscar to round up Nightbramble’s noisy ghosts and zombies—and kindly lets Oscar sleep in his cosy spare room in Book 1 Chapter 16.',
+    highlights: 'Navy cloak & brass helmet · Hosts Oscar overnight',
+    firstAppearance: { book: 1, chapter: 14, label: 'Book 1 · Ch. 14' },
+  },
+  {
+    name: 'Albert (Comic Shop)',
+    initials: 'AC',
+    role: 'Shopkeeper · Comic Shop',
+    home: 'Ravenspire Street, Moonspire',
+    books: [1],
+    description:
+      'A notoriously grumpy comic shop owner on Ravenspire Street right near the Copper Line stop—completely separate from twelve-year-old wizard Albert McNeil!',
+    highlights: 'Ravenspire Street (not Copperville) · Rare comics',
+    firstAppearance: { book: 1, chapter: 10, label: 'Book 1 · Ch. 10' },
+  },
+  {
+    name: 'Constable Briggs',
+    initials: 'CB',
+    role: 'Officer · Nightbramble Police',
+    home: 'Nightbramble',
+    books: [2],
+    description:
+      'Warm-hearted Nightbramble officer who enlists Oscar’s sharp throwing arm to clear The Spiky Forest using throwable cyan Fizz-Copper Solvent potion flasks.',
+    highlights: 'Tin-bucket aim coach · Spiky Forest rescue',
+    firstAppearance: { book: 2, chapter: 4, label: 'Book 2 · Ch. 4' },
+  },
+  {
+    name: 'Constable Finch',
+    initials: 'CF',
+    role: 'Officer · Nightbramble Police',
+    home: 'Nightbramble',
+    books: [2],
+    description:
+      'Steady partner alongside Constable Briggs who remembers when The Spiky Forest was Nightbramble’s prettiest Sunday walking track and cheers once the trail is safe again.',
+    highlights: 'Trail guardian · Safe-distance strategist',
+    firstAppearance: { book: 2, chapter: 4, label: 'Book 2 · Ch. 4' },
+  },
+  {
+    name: 'Fire-Show Performer',
+    initials: 'FP',
+    role: 'Broadway Entertainer',
+    home: 'Touring · Ellery Events',
+    books: [2, 3],
+    description:
+      'A tall performer in a black-and-gold cloak with a half-moon tattoo on his wrist. He dazzles Ellery beside the sealed railway station at the Christmas Party—and comes straight back for New Year’s Eve 2026!',
+    highlights: 'Twin fire hoops & poi · Calls Danny “reindeer kid”',
+    portrait: '/src/assets/images/bk3_nye_station_sealed_1798320133680.jpg',
+    portraitAlt: 'The fire-show performer unpacking hoops beside Ellery’s sealed red-and-white station on New Year’s Eve.',
+    firstAppearance: { book: 2, chapter: 15, label: 'Book 2 · Ch. 15' },
+  },
+  {
+    name: 'The Moonspire Magpie',
+    initials: 'MM',
+    role: 'Cheeky Wand Thief',
+    home: 'Moonspire Rooftops',
+    books: [3],
+    description:
+      'A bold black-and-white bird that swoops past the Floor 4 window of Albert’s five-storey castle and flies off with Oscar’s rusty patterned wand—until Albert’s Skipikii! spell makes it drop it straight onto the cobblestones.',
+    highlights: 'Outsmarted by Skipikii! and a circle with a number two',
+    firstAppearance: { book: 3, chapter: 13, label: 'Book 3 · Ch. 13' },
+  },
+];
+
+type FilterTab = 'all' | BookNumber;
+
+export function CharactersView({ showImages, onSelectChapter }: CharactersViewProps) {
+  const [filter, setFilter] = useState<FilterTab>('all');
+
+  const filtered =
+    filter === 'all' ? CHARACTERS : CHARACTERS.filter((c) => c.books.includes(filter));
+
+  return (
+    <section className="max-w-6xl mx-auto px-4 sm:px-8 py-12 lg:py-16">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-stone-200 dark:border-stone-800 pb-8 mb-10">
+        <div>
+          <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-3">
+            Who’s Who · Books 1–3
+          </p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
+            Characters
+          </h2>
+          <p className="font-serif text-base text-stone-600 dark:text-stone-400 mt-2 max-w-xl">
+            Meet the family, wizards, Nightbramble police officers, and familiar faces across Ellery, Nightbramble, and the Moonspire region.
+          </p>
+        </div>
+
+        <div
+          className="inline-flex items-center p-1 bg-stone-200/75 dark:bg-stone-800 rounded-lg self-start"
+          role="tablist"
+          aria-label="Filter characters by book"
+        >
+          {(
+            [
+              ['all', 'All Books'],
+              [1, 'Book 1'],
+              [2, 'Book 2'],
+              [3, 'Book 3'],
+            ] as [FilterTab, string][]
+          ).map(([val, label]) => (
+            <button
+              key={String(val)}
+              type="button"
+              role="tab"
+              aria-selected={filter === val}
+              onClick={() => setFilter(val)}
+              className={`px-3.5 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                filter === val
+                  ? 'bg-[#00583A] text-white shadow-xs'
+                  : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filtered.map((char) => (
+          <article
+            key={char.name}
+            className="bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 rounded-lg overflow-hidden flex flex-col justify-between"
+          >
+            <div>
+              {showImages && char.portrait ? (
+                <div className="bg-[#F1EDE5] dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800">
+                  <ResilientImage
+                    src={char.portrait}
+                    alt={char.portraitAlt ?? char.name}
+                    fallbackTitle={char.name}
+                    className="w-full aspect-video object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="h-24 px-6 flex items-center bg-[#F1EDE5] dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800">
+                  <div className="w-12 h-12 rounded-full bg-[#00583A] text-white font-display font-bold text-sm tracking-wider flex items-center justify-center shrink-0">
+                    {char.initials}
+                  </div>
+                  <div className="ml-4 min-w-0">
+                    <p className="font-display text-xs font-semibold uppercase tracking-[0.12em] text-[#00583A] dark:text-emerald-400 truncate">
+                      {char.home}
+                    </p>
+                    <p className="font-serif italic text-xs text-stone-500 dark:text-stone-400 truncate">
+                      {char.books.length === 1
+                        ? `Book ${char.books[0]}`
+                        : `Books ${char.books.join(', ')}`}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div className="p-6">
+                <p className="font-display text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00583A] dark:text-emerald-400 mb-1.5">
+                  {char.role}
+                </p>
+                <h3 className="font-display text-xl font-bold text-stone-900 dark:text-stone-100 leading-snug">
+                  {char.name}
+                </h3>
+                {showImages && char.portrait && (
+                  <p className="font-serif italic text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                    {char.home} ·{' '}
+                    {char.books.length === 1
+                      ? `Book ${char.books[0]}`
+                      : `Books ${char.books.join(', ')}`}
+                  </p>
+                )}
+                <p className="font-serif text-sm leading-relaxed text-stone-700 dark:text-stone-300 mt-3">
+                  {char.description}
+                </p>
+                <p className="font-display text-[11px] text-stone-500 dark:text-stone-400 mt-4 pt-3 border-t border-stone-100 dark:border-stone-800/80">
+                  {char.highlights}
+                </p>
+              </div>
+            </div>
+
+            <div className="px-6 pb-5">
+              <button
+                type="button"
+                onClick={() =>
+                  onSelectChapter(char.firstAppearance.chapter, char.firstAppearance.book)
+                }
+                className="font-display text-xs font-semibold text-[#00583A] dark:text-emerald-400 hover:underline inline-flex items-center gap-1.5"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>First seen: {char.firstAppearance.label}</span>
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}

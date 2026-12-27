@@ -11,8 +11,8 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { CHAPTERS, COVER_ILLUSTRATION, type StoryMode } from './data/chapters';
-import { BOOK2_CHAPTERS } from './data/book2Chapters';
-import { BOOK3_CHAPTERS } from './data/book3Chapters';
+import { BOOK2_CHAPTERS, BOOK2_COVER_ILLUSTRATION } from './data/book2Chapters';
+import { BOOK3_CHAPTERS, BOOK3_COVER_ILLUSTRATION } from './data/book3Chapters';
 import {
   getLanguageOption,
   getUiStrings,
@@ -28,10 +28,11 @@ import { RouteMapView } from './components/RouteMapView';
 import { GalleryView } from './components/GalleryView';
 import { SettingsView } from './components/SettingsView';
 import { AboutAuthorView } from './components/AboutAuthorView';
+import { CharactersView } from './components/CharactersView';
 import { ResilientImage } from './components/ResilientImage';
 import { generateBookPdf } from './utils/pdfGenerator';
 
-type ActiveView = 'cover' | 'contents' | 'reader' | 'map' | 'gallery' | 'author' | 'settings';
+type ActiveView = 'cover' | 'contents' | 'reader' | 'map' | 'gallery' | 'characters' | 'author' | 'settings';
 type BookNumber = 1 | 2 | 3;
 
 const BOOK1_PARTS = [
@@ -53,6 +54,10 @@ const BOOK2_PARTS = [
 const BOOK3_PARTS = [
   'All Parts',
   'Part I · New Year’s Eve on Broadway',
+  'Part II · Moonspire Intermediate & Emerald Line B',
+  'Part III · Magic Lessons & The Five-Storey Castle',
+  'Part IV · The Missing Wand & Albert’s Trip to Earth',
+  'Part V · Home Before Dark & 2027 Ahead',
 ] as const;
 
 export default function App() {
@@ -437,6 +442,7 @@ export default function App() {
                 ['cover', t.navCover],
                 ['contents', t.navContents],
                 ['gallery', t.navGallery],
+                ['characters', t.navCharacters],
                 ['author', t.navAuthor],
                 ['settings', t.navSettings],
               ] as [ActiveView, string][]
@@ -492,6 +498,7 @@ export default function App() {
               ['cover', t.navCover],
               ['contents', t.navContents],
               ['gallery', t.navGallery],
+              ['characters', t.navCharacters],
               ['author', t.navAuthor],
               ['settings', t.navSettings],
             ] as [ActiveView, string][]
@@ -545,7 +552,7 @@ export default function App() {
                               : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
                           }`}
                         >
-                          Book 1 · Chapters 1–20
+                          Book 1
                         </button>
                         <button
                           type="button"
@@ -556,7 +563,7 @@ export default function App() {
                               : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
                           }`}
                         >
-                          Book 2 · Chapters 1–{BOOK2_CHAPTERS.length}
+                          Book 2
                         </button>
                         <button
                           type="button"
@@ -567,13 +574,13 @@ export default function App() {
                               : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
                           }`}
                         >
-                          Book 3 Preview · {BOOK3_CHAPTERS.length}/20
+                          Book 3
                         </button>
                       </div>
 
                       <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400">
                         {activeBook === 3
-                          ? `Book 3 Preview · ${BOOK3_CHAPTERS.length}/20 Chapters`
+                          ? `Book 3 · Chapters 1–${BOOK3_CHAPTERS.length}`
                           : activeBook === 2
                             ? `Book 2 · Chapters 1–${BOOK2_CHAPTERS.length}`
                             : `${showImages ? 'Illustrated Edition' : 'Text-Only Edition'} · ${storyMode === 'original' ? 'Original Story' : 'Edited Story'}`}
@@ -592,7 +599,7 @@ export default function App() {
                           </span>
                           <span>
                             {activeBook === 3
-                              ? `PREVIEW · ${BOOK3_CHAPTERS.length}/20`
+                              ? `BOOK 3 · ${BOOK3_CHAPTERS.length} CHAPTERS`
                               : activeBook === 2
                                 ? `BOOK 2 · ${BOOK2_CHAPTERS.length} CHAPTERS`
                                 : '20 CHAPTERS'}
@@ -610,7 +617,7 @@ export default function App() {
 
                     <h2 className="font-display text-xl sm:text-2xl font-semibold text-stone-800 dark:text-stone-200 mb-5 [text-wrap:balance]">
                       {activeBook === 3
-                        ? 'New Year’s Eve on Broadway & 2027 Preview'
+                        ? 'Moonspire Magic, The Five-Storey Castle & 2027'
                         : activeBook === 2
                           ? t.book2Subtitle
                           : t.book1Subtitle}
@@ -618,7 +625,7 @@ export default function App() {
 
                     <p className="font-serif text-base sm:text-lg leading-relaxed text-stone-700 dark:text-stone-300 max-w-prose mb-6">
                       {activeBook === 3
-                        ? 'Kick off Book 3 with the first 4 of 20 chapters! Join Oscar, Danny, and Mr and Mrs Jones at Ellery’s New Year’s Eve food trucks, spot the exact same fire-show performer from Christmas, count down to 2027 under booming fireworks, walk home past midnight, and set New Year’s goals.'
+                        ? 'All 20 chapters of Book 3! Ring in 2027, meet twelve-year-old wizard Albert McNeil, master the Emerald Broom, learn instant graffiti, the 7.23-second freeze spell, and mini emeralds—explore Albert’s five-storey castle home, chase a cheeky magpie, and bring Albert safely back home by Chapter 18.'
                         : activeBook === 2
                           ? t.book2Blurb
                           : t.book1Blurb}
@@ -628,7 +635,7 @@ export default function App() {
                       {language !== 'en'
                         ? `${langMeta.nativeName} (${langMeta.name})`
                         : activeBook === 3
-                          ? 'Preview edition featuring the first 4 of 20 chapters (full book planned for January), Read Aloud mode, and instant Book 3 Preview PDF download.'
+                          ? `Complete ${BOOK3_CHAPTERS.length}-chapter edition of Book 3 with ${showImages ? 'twelve photorealistic story illustrations, ' : 'text-only mode active, '}Read Aloud mode, and instant Book 3 PDF download.`
                           : activeBook === 2
                             ? `Complete ${BOOK2_CHAPTERS.length}-chapter edition of Book 2 with ${showImages ? 'six story illustrations, ' : 'text-only mode active, '}British-accent Read Aloud mode, and instant Raleway-titled PDF download.`
                             : `Complete 20-chapter edition with switchable Original Story and Edited New Zealand English text, ${showImages ? 'eight story illustrations, ' : 'text-only mode active, '}and instant Raleway-titled PDF download.`}
@@ -669,42 +676,56 @@ export default function App() {
                 </div>
 
                 {/* Right Column: Full-Height Frontispiece Plate */}
-                {showImages && (
-                  <div className="lg:col-span-5 flex flex-col">
-                    <div className="flex-1 bg-[#EBE6DF] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg p-3 flex flex-col">
-                      <div className="flex-1 overflow-hidden rounded">
-                        <ResilientImage
-                          src={COVER_ILLUSTRATION.src}
-                          alt={COVER_ILLUSTRATION.alt}
-                          fallbackTitle="Oscar Jones"
-                          className="w-full h-full min-h-[360px] object-cover rounded"
-                        />
+                {showImages && (() => {
+                  const activeCover =
+                    activeBook === 3
+                      ? BOOK3_COVER_ILLUSTRATION
+                      : activeBook === 2
+                        ? BOOK2_COVER_ILLUSTRATION
+                        : COVER_ILLUSTRATION;
+                  return (
+                    <div className="lg:col-span-5 flex flex-col">
+                      <div className="bg-[#EBE6DF] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg p-3 flex flex-col">
+                        <div className="aspect-[896/1200] w-full overflow-hidden rounded">
+                          <ResilientImage
+                            src={activeCover.src}
+                            alt={activeCover.alt}
+                            fallbackTitle={
+                              activeBook === 3
+                                ? 'Oscar Jones · Book 3'
+                                : activeBook === 2
+                                  ? 'Oscar Jones · Book 2'
+                                  : 'Oscar Jones'
+                            }
+                            className="w-full h-full object-cover rounded"
+                          />
+                        </div>
                       </div>
+                      <p className="mt-2.5 font-serif italic text-xs text-stone-500 dark:text-stone-400">
+                        {activeCover.caption}
+                      </p>
                     </div>
-                    <p className="mt-2.5 font-serif italic text-xs text-stone-500 dark:text-stone-400">
-                      {COVER_ILLUSTRATION.caption}
-                    </p>
-                  </div>
-                )}
+                  );
+                })()}
               </div>
 
               {/* 4-Column Book Metadata Strip (below hero split) */}
               <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 border-y border-stone-200 dark:border-stone-800">
                 <div className="py-5 pr-4 lg:pr-6">
                   <p className="font-display text-xs uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
-                    {activeBook === 3 ? 'Preview Edition' : 'Complete Story'}
+                    Complete Story
                   </p>
                   <p className="font-display text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">
-                    {activeBook === 3 ? `${BOOK3_CHAPTERS.length} of 20 Chapters` : `${activeChapters.length} Chapters`}
+                    {activeChapters.length} Chapters
                   </p>
                 </div>
 
                 <div className="py-5 pl-4 lg:px-6 border-l border-stone-200 dark:border-stone-800">
                   <p className="font-display text-xs uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400">
-                    {activeBook === 3 ? 'Release Plan' : 'Illustrations'}
+                    Illustrations
                   </p>
                   <p className="font-display text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">
-                    {activeBook === 3 ? 'January' : activeBook === 2 ? '6 Plates' : '8 Plates'}
+                    {activeBook === 3 ? '12 Plates' : activeBook === 2 ? '6 Plates' : '8 Plates'}
                   </p>
                 </div>
 
@@ -740,14 +761,14 @@ export default function App() {
                 <div>
                   <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-2">
                     {activeBook === 3
-                      ? 'Book 3 Preview · First 4 of 20 Chapters'
+                      ? 'Book 3 · Five-Part Moonspire & Ellery Arc'
                       : activeBook === 2
                         ? 'Book 2 · Four-Part Adventure & Christmas Arc'
                         : 'Four-Part Structure'}
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
                     {activeBook === 3
-                      ? `Preview Book 3 (Chapters 1–${BOOK3_CHAPTERS.length} of 20)`
+                      ? `Explore Book 3 (Chapters 1–${BOOK3_CHAPTERS.length})`
                       : activeBook === 2
                         ? `Explore Book 2 (Chapters 1–${BOOK2_CHAPTERS.length})`
                         : 'Explore the Journey'}
@@ -853,7 +874,7 @@ export default function App() {
                         : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                     }`}
                   >
-                    Book 1 (20)
+                    Book 1
                   </button>
                   <button
                     type="button"
@@ -864,7 +885,7 @@ export default function App() {
                         : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                     }`}
                   >
-                    Book 2 ({BOOK2_CHAPTERS.length})
+                    Book 2
                   </button>
                   <button
                     type="button"
@@ -875,7 +896,7 @@ export default function App() {
                         : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
                     }`}
                   >
-                    Book 3 ({BOOK3_CHAPTERS.length}/20)
+                    Book 3
                   </button>
                 </div>
               </div>
@@ -883,7 +904,7 @@ export default function App() {
               <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
                   {activeBook === 3
-                    ? `Book 3 Preview · ${t.bookDirectory}`
+                    ? `Book 3 · ${t.bookDirectory}`
                     : activeBook === 2
                       ? `Book 2 · ${t.bookDirectory}`
                       : t.bookDirectory}
@@ -1029,6 +1050,13 @@ export default function App() {
           />
         )}
 
+        {activeView === 'characters' && (
+          <CharactersView
+            showImages={showImages}
+            onSelectChapter={(num, book) => openChapter(num, book)}
+          />
+        )}
+
         {activeView === 'author' && (
           <AboutAuthorView
             language={language}
@@ -1088,6 +1116,13 @@ export default function App() {
               className="hover:text-stone-900 dark:hover:text-white transition-colors"
             >
               Route Map
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateView('characters')}
+              className="hover:text-stone-900 dark:hover:text-white transition-colors"
+            >
+              Characters
             </button>
             <button
               type="button"
