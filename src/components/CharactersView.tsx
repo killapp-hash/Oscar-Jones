@@ -56,8 +56,10 @@ const CHARACTERS: CharacterEntry[] = [
     home: 'Ellery, New Zealand',
     books: [1, 2, 3, 4],
     description:
-      'Boundless energy, giant grins, and always asking Oscar for pocket money at Ander’s Books. Danny loves burgers and chips from Terracoat and BurgerFuel, collects toy buses, and treasures his glowing green 2027 lucky stone.',
+      'Boundless energy, giant grins, and always asking Oscar for pocket money at Ander’s Books. Blonde-haired Danny wears a khaki zip-up jacket (jumper) and jean shorts, loves burgers and chips from Terracoat and BurgerFuel, collects toy buses, and treasures his glowing green 2027 lucky stone.',
     highlights: 'Reindeer-kid fan of the Broadway fire show · Lego bus collector',
+    portrait: '/src/assets/images/char_danny_lego60478_clean_1798487868400.jpg',
+    portraitAlt: 'Smiling blonde-haired eight-year-old Danny Jones in a khaki zip-up jacket (jumper) and jean shorts sitting on the rug in his bedroom partway through building the LEGO City 60478 Cement Mixer Truck, with its detached rear chute, grey wheelbarrow, numbered polybag, and instruction booklet around him.',
     firstAppearance: { book: 1, chapter: 2, label: 'Book 1 · Ch. 2' },
   },
   {
@@ -67,8 +69,10 @@ const CHARACTERS: CharacterEntry[] = [
     home: 'Ellery, New Zealand',
     books: [1, 2, 3, 4],
     description:
-      'Tall and broad with a big moustache and deep voice, Mr Jones owns Terracoat restaurant and loves oven-fired pizza so much the family home has three pizza ovens. He buys heaps of books even if he doesn’t finish most of them.',
+      'Tall and broad with brown hair and a deep voice, Mr Jones wears a crisp black Oxford shirt, owns Terracoat restaurant, and loves oven-fired pizza so much the family home has three pizza ovens. He buys heaps of books even if he doesn’t finish most of them.',
     highlights: 'Terracoat owner · Fast pizza eater · Weekend walk leader',
+    portrait: '/src/assets/images/char_mr_jones_1798485889181.jpg',
+    portraitAlt: 'Brown-haired Mr Jones smiling in his crisp black Oxford shirt.',
     firstAppearance: { book: 1, chapter: 2, label: 'Book 1 · Ch. 2' },
   },
   {
@@ -78,8 +82,10 @@ const CHARACTERS: CharacterEntry[] = [
     home: 'Ellery, New Zealand',
     books: [1, 2, 3, 4],
     description:
-      'Tall, calm, and sharp-eyed, Mrs Jones is an artist who actually reads every book she buys, listens to pop songs, helps at Terracoat, and gently keeps Mr Jones from booking the wrong hotel or eating too much junk food.',
+      'Tall, calm, and sharp-eyed with blonde hair, jeans, and her brown Huffer t-shirt, Mrs Jones is an artist who actually reads every book she buys, listens to pop songs, helps at Terracoat, and gently keeps Mr Jones from booking the wrong hotel or eating too much junk food.',
     highlights: 'Painter · Book lover · Family trip planner',
+    portrait: '/src/assets/images/char_mrs_jones_1798485890613.jpg',
+    portraitAlt: 'Blonde-haired Mrs Jones smiling warmly in her brown Huffer t-shirt and jeans.',
     firstAppearance: { book: 1, chapter: 2, label: 'Book 1 · Ch. 2' },
   },
   {
@@ -89,8 +95,10 @@ const CHARACTERS: CharacterEntry[] = [
     home: 'Broadway, Ellery',
     books: [1, 2, 3, 4],
     description:
-      'The quiet, spectacled owner of Ellery’s narrow two-storey castle-shaped bookshop. Above ground it smells of crisp paperbacks and stationery; down its hidden cellar stairs glows the secret sapphire-blue portal to Moonspire.',
-    highlights: 'Two-storey castle bookshop · Gateway to the Blue Portal',
+      'The young, blonde-haired, spectacled owner of Ellery’s narrow two-storey castle-shaped bookshop, usually seen in a petrol blue Barkers Hylton peached polo shirt. Above ground it smells of crisp paperbacks and stationery; down its hidden cellar stairs glows the secret sapphire-blue portal to Moonspire.',
+    highlights: 'Petrol blue polo · Two-storey castle bookshop · Blue Portal gateway',
+    portrait: '/src/assets/images/char_mr_ander_young_polo_1798487923224.jpg',
+    portraitAlt: 'Young blonde-haired Mr Ander wearing thin round glasses and a petrol blue peached cotton polo shirt inside Ander’s Books.',
     firstAppearance: { book: 1, chapter: 1, label: 'Book 1 · Ch. 1' },
   },
   {
@@ -146,8 +154,8 @@ const CHARACTERS: CharacterEntry[] = [
     description:
       'A tall performer in a black-and-gold cloak with a half-moon tattoo on his wrist. He dazzles Ellery beside the sealed railway station at the Christmas Party—and comes straight back for New Year’s Eve 2026!',
     highlights: 'Twin fire hoops & poi · Calls Danny “reindeer kid”',
-    portrait: '/src/assets/images/bk3_nye_station_sealed_1798320133680.jpg',
-    portraitAlt: 'The fire-show performer unpacking hoops beside Ellery’s sealed red-and-white station on New Year’s Eve.',
+    portrait: '/src/assets/images/bk2_ch15_fire_show_ellery_1798484175873.jpg',
+    portraitAlt: 'The fire-show performer twirling fire beside Ellery’s sealed red-and-white station on Broadway.',
     firstAppearance: { book: 2, chapter: 15, label: 'Book 2 · Ch. 15' },
   },
   {
@@ -196,6 +204,8 @@ const CHARACTERS: CharacterEntry[] = [
     description:
       'A friendly Class 7-8B classmate who wears a yellow hoodie, laughs about her tricky teacup in Quick Fixes, sits with Oscar and Albert at Lunchtime, and joins in the sunny Lunch Play soccer match.',
     highlights: 'Yellow hoodie · Lunch Play defender · Friendly classmate',
+    portrait: '/src/assets/images/char_maya_classmate_1798485894093.jpg',
+    portraitAlt: 'Smiling Class 7-8B classmate Maya wearing a yellow hoodie at Moonspire Intermediate.',
     firstAppearance: { book: 4, chapter: 15, label: 'Book 4 · Ch. 15' },
   },
   {
@@ -207,6 +217,8 @@ const CHARACTERS: CharacterEntry[] = [
     description:
       'A curly-haired classmate in Class 7-8B who brings massive ham rolls to Lunchtime, cheers Albert’s goals during Lunch Play, and becomes one of Oscar’s first new friends at Moonspire Intermediate.',
     highlights: 'Curly hair · Massive ham rolls · Loudest goal cheerer',
+    portrait: '/src/assets/images/char_leo_classmate_1798485892668.jpg',
+    portraitAlt: 'Curly-haired Class 7-8B classmate Leo smiling brightly at Moonspire Intermediate.',
     firstAppearance: { book: 4, chapter: 15, label: 'Book 4 · Ch. 15' },
   },
 ];
@@ -235,7 +247,7 @@ export function CharactersView({ showImages, onSelectChapter }: CharactersViewPr
         </div>
 
         <div
-          className="inline-flex items-center p-1 bg-stone-200/75 dark:bg-stone-800 rounded-lg self-start flex-wrap"
+          className="flex w-full md:w-auto items-center gap-0.5 p-1 bg-stone-200/75 dark:bg-stone-800 rounded-lg md:self-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           role="tablist"
           aria-label="Filter characters by book"
         >
@@ -254,7 +266,7 @@ export function CharactersView({ showImages, onSelectChapter }: CharactersViewPr
               role="tab"
               aria-selected={filter === val}
               onClick={() => setFilter(val)}
-              className={`px-3.5 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+              className={`flex-1 md:flex-none text-center px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
                 filter === val
                   ? 'bg-[#00583A] text-white shadow-xs'
                   : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
@@ -279,7 +291,7 @@ export function CharactersView({ showImages, onSelectChapter }: CharactersViewPr
                     src={char.portrait}
                     alt={char.portraitAlt ?? char.name}
                     fallbackTitle={char.name}
-                    className="w-full aspect-video object-cover"
+                    className="w-full aspect-video object-cover object-top"
                   />
                 </div>
               ) : (

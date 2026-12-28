@@ -120,6 +120,13 @@ export const CHAPTERS: Chapter[] = [
     summary: 'Meet Mr and Mrs Jones, their restaurant Terracoat, eleven-year-old Oscar, and his eight-year-old brother Danny.',
     readingTimeMinutes: 2,
     pullQuote: 'His favourite food was oven-fired pizza, which was why the house ended up with three pizza ovens.',
+    illustration: {
+      src: '/src/assets/images/bk1_jones_pizza_brown_huffer_1798485383753.jpg',
+      alt: 'The Jones family smiling outside their sunny brick house in Ellery beside gleaming outdoor wood-fired pizza ovens, with Mrs Jones in a brown Huffer t-shirt and jeans.',
+      caption: 'Fig. 2 — Mr Jones, Mrs Jones, Danny, and Oscar outside their minimalist brick house in Ellery beside their famous outdoor wood-fired pizza ovens.',
+      figureNumber: 'Fig. 2',
+      aspect: '16:9',
+    },
     signPlate: {
       badge: 'LOCAL DIRECTORY',
       heading: 'Terracoat Restaurant & Home',
@@ -173,8 +180,8 @@ export const CHAPTERS: Chapter[] = [
     illustration: {
       src: '/assets/aistudio/image_d3f89fcc.png',
       alt: 'Cars stopped at New Zealand rural one-way roadworks beside orange cones, roadworkers, a Single Lane Wait sign, and a dark portable traffic light.',
-      caption: 'Fig. 2 — Halfway to Auckland: the one-way roadworks bottleneck when both portable traffic lights went dark.',
-      figureNumber: 'Fig. 2',
+      caption: 'Fig. 3 — Halfway to Auckland: the one-way roadworks bottleneck when both portable traffic lights went dark.',
+      figureNumber: 'Fig. 3',
       aspect: '16:9',
     },
     marginNotes: [
@@ -269,6 +276,13 @@ export const CHAPTERS: Chapter[] = [
     summary: 'Checking into room 713 at Horizon by SkyCity, admiring Up Through Tainui, and planning an afternoon in Newmarket.',
     readingTimeMinutes: 2,
     pullQuote: '“This is so grand!” said Oscar and Danny together.',
+    illustration: {
+      src: '/src/assets/images/bk1_horizon_skycity_1798483235694.jpg',
+      alt: 'Twilight photograph of central Auckland showing the illuminated Horizon by SkyCity hotel and the glowing Sky Tower rising above the city streets.',
+      caption: 'Fig. 4 — Evening falls over Auckland CBD as the Jones family arrives at Horizon by SkyCity beneath the glowing Sky Tower.',
+      figureNumber: 'Fig. 4',
+      aspect: '16:9',
+    },
     signPlate: {
       badge: 'HOTEL CHECK-IN',
       heading: 'Horizon by SkyCity',
@@ -387,8 +401,8 @@ export const CHAPTERS: Chapter[] = [
     illustration: {
       src: '/assets/aistudio/image_94751e02.png',
       alt: 'Westfield Newmarket shopping centre exterior with an Auckland Transport double-decker bus pulling up at the kerbside bus stop.',
-      caption: 'Fig. 3 — Outside Westfield Newmarket, where Oscar hurried to the bus stop after losing sight of his family.',
-      figureNumber: 'Fig. 3',
+      caption: 'Fig. 5 — Outside Westfield Newmarket, where Oscar hurried to the bus stop after losing sight of his family.',
+      figureNumber: 'Fig. 5',
       aspect: '16:9',
     },
     marginNotes: [
@@ -423,6 +437,13 @@ export const CHAPTERS: Chapter[] = [
     summary: 'Waking from a nap to find himself nowhere near Civic, Oscar steps off at a lonely station and boards a purple train.',
     readingTimeMinutes: 2,
     pullQuote: 'He didn’t even have to pay for a ticket, which felt strange—as though they simply trusted travellers to climb aboard.',
+    illustration: {
+      src: '/assets/aistudio/image_5485f5fc.png',
+      alt: 'Double-decker bus winding along a dramatic alpine mountain highway surrounded by steep green cliffs and snow-capped New Zealand peaks.',
+      caption: 'Fig. 6 — The strange bus winds far out into the mountains along a twisting alpine highway toward the Strange Countryside Stop.',
+      figureNumber: 'Fig. 6',
+      aspect: '16:9',
+    },
     signPlate: {
       badge: 'OUT OF SERVICE',
       heading: 'Unscheduled Wizard Coach',
@@ -467,8 +488,8 @@ export const CHAPTERS: Chapter[] = [
     illustration: {
       src: '/assets/aistudio/image_8918985b.png',
       alt: 'Purple steam train arriving at a rustic countryside station beside green pastures, dairy cows, rolling hills, and a winding river.',
-      caption: 'Fig. 4 — The purple steam train curving past a quiet countryside station beside rolling green hills toward Moonspire.',
-      figureNumber: 'Fig. 4',
+      caption: 'Fig. 7 — The purple steam train curving past a quiet countryside station beside rolling green hills toward Moonspire.',
+      figureNumber: 'Fig. 7',
       aspect: '16:9',
     },
     marginNotes: [
@@ -634,8 +655,8 @@ export const CHAPTERS: Chapter[] = [
     illustration: {
       src: '/assets/aistudio/image_397adab1.png',
       alt: 'Interior of a gleaming copper train carriage with burnished copper panelling, orange tufted seating, leather luggage overhead, and a central Roman-numeral clock.',
-      caption: 'Fig. 5 — Inside the gleaming Copper Line carriage, with warm copper walls, orange seats, and a standing brass clock.',
-      figureNumber: 'Fig. 5',
+      caption: 'Fig. 8 — Inside the gleaming Copper Line carriage, with warm copper walls, orange seats, and a standing brass clock.',
+      figureNumber: 'Fig. 8',
       aspect: '16:9',
     },
     marginNotes: [
@@ -725,8 +746,8 @@ export const CHAPTERS: Chapter[] = [
     illustration: {
       src: '/assets/aistudio/image_f56d57d9.png',
       alt: 'Ornate blue-and-gold winged triple-decker steam bus poised on a gaslit cobblestone station street beneath a Victorian iron bridge.',
-      caption: 'Fig. 6 — Route NB-134: the winged triple-decker bus boarding at dusk beneath the iron viaduct bound for Nightbramble.',
-      figureNumber: 'Fig. 6',
+      caption: 'Fig. 9 — Route NB-134: the winged triple-decker bus boarding at dusk beneath the iron viaduct bound for Nightbramble.',
+      figureNumber: 'Fig. 9',
       aspect: '16:9',
     },
     marginNotes: [
@@ -758,6 +779,13 @@ export const CHAPTERS: Chapter[] = [
     summary: 'Even 134 years later, a stubborn crew of ghosts and zombies still throws messy midnight parties—so Oscar helps hatch a plan.',
     readingTimeMinutes: 3,
     pullQuote: '“They’re not dangerous—just hopelessly inconsiderate partygoers!” sighed Inspector Bramwell.',
+    illustration: {
+      src: '/assets/aistudio/image_521e9365.png',
+      alt: 'Moody cobblestone village square of Nightbramble scattered with party streamers, confetti, fallen tables, a burning fire pit, and the fallen Welcome Nightbramble Party sign as two villagers arrive with a lantern and torch.',
+      caption: 'Fig. 10 — Nightbramble Village Square after the ghosts and zombies’ messy midnight party, littered with streamers, confetti, and a fallen welcome sign.',
+      figureNumber: 'Fig. 10',
+      aspect: '16:9',
+    },
     signPlate: {
       badge: 'NIGHTBRAMBLE POLICE DEPT',
       heading: 'Midnight Decoy Operation',
@@ -801,8 +829,8 @@ export const CHAPTERS: Chapter[] = [
     illustration: {
       src: '/assets/aistudio/image_994cdb6e.png',
       alt: 'Nightbramble Police Department officers escorting party-crowned ghosts with streamers and netted zombies in top hats toward the arched wooden doors of stone Wikkidary Prison.',
-      caption: 'Fig. 7 — Nightbramble Police Department officers escorting the captured partying ghosts and netted zombies into Wikkidary Prison.',
-      figureNumber: 'Fig. 7',
+      caption: 'Fig. 11 — Nightbramble Police Department officers escorting the captured partying ghosts and netted zombies into Wikkidary Prison.',
+      figureNumber: 'Fig. 11',
       aspect: '16:9',
     },
     marginNotes: [
@@ -937,8 +965,8 @@ export const CHAPTERS: Chapter[] = [
     illustration: {
       src: '/assets/aistudio/image_88f8bbee.png',
       alt: 'Green-and-white New Zealand InterCity coach pulled over on a gravel roadside beside native cabbage trees, tree ferns, and rolling hills along a quiet country road.',
-      caption: 'Fig. 8 — Outside the Strange Countryside Stop: the InterCity coach pulling over along the country road to give Oscar a lift home.',
-      figureNumber: 'Fig. 8',
+      caption: 'Fig. 12 — Outside the Strange Countryside Stop: the InterCity coach pulling over along the country road to give Oscar a lift home.',
+      figureNumber: 'Fig. 12',
       aspect: '16:9',
     },
     marginNotes: [

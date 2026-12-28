@@ -137,12 +137,15 @@ export function BookReader({
   const activeMarginNotes =
     language === 'en' ? chapter.marginNotes : (translatedChapter?.marginNotes ?? chapter.marginNotes);
 
-  const speechSupported =
+  const browserSpeechSupported =
     typeof window !== 'undefined' &&
     'speechSynthesis' in window &&
     typeof SpeechSynthesisUtterance !== 'undefined';
+  const useNaturalKoreanTts = language === 'ko';
+  const speechSupported = useNaturalKoreanTts || browserSpeechSupported;
 
   const [speechStatus, setSpeechStatus] = useState<'idle' | 'playing' | 'paused'>('idle');
+  const [isSpeechLoading, setIsSpeechLoading] = useState(false);
   const [spokenIndex, setSpokenIndex] = useState<number | null>(null);
   const [speechRate, setSpeechRate] = useState<number>(1);
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
@@ -150,18 +153,27 @@ export function BookReader({
 
   const sessionRef = useRef<number>(0);
   const spokenIndexRef = useRef<number>(0);
+  const queuePosRef = useRef<number>(0);
   const isActiveSpeechRef = useRef<boolean>(false);
   const utterancesRef = useRef<SpeechSynthesisUtterance[]>([]);
   const restartTimerRef = useRef<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioCacheRef = useRef<Map<string, Promise<string>>>(new Map());
+  const objectUrlsRef = useRef<string[]>([]);
+  const speechRateRef = useRef<number>(1);
 
   useEffect(() => {
-    if (!speechSupported) return;
+    speechRateRef.current = speechRate;
+  }, [speechRate]);
+
+  useEffect(() => {
+    if (!browserSpeechSupported) return;
     const handleVoicesChanged = () => setVoicesLoaded((n) => n + 1);
     window.speechSynthesis.addEventListener?.('voiceschanged', handleVoicesChanged);
     return () => {
       window.speechSynthesis.removeEventListener?.('voiceschanged', handleVoicesChanged);
     };
-  }, [speechSupported]);
+  }, [browserSpeechSupported]);
 
   const clearRestartTimer = useCallback(() => {
     if (restartTimerRef.current !== null) {
@@ -171,7 +183,7 @@ export function BookReader({
   }, []);
 
   const pickVoiceForLanguage = useCallback((): SpeechSynthesisVoice | null => {
-    if (!speechSupported) return null;
+    if (!browserSpeechSupported) return null;
     const voices = window.speechSynthesis.getVoices();
     if (!voices.length) return null;
 
@@ -224,17 +236,23 @@ export function BookReader({
       if (match) return match;
     }
     return null;
-  }, [speechSupported, language, langOption.speechLang]);
+  }, [browserSpeechSupported, language, langOption.speechLang]);
 
   const buildQueueItems = useCallback(() => {
+    const maxChunk = useNaturalKoreanTts ? 500 : 240;
     const items: { text: string; paragraphIdx: number }[] = [
-      { text: `${t.chapterWord} ${chapter.number}. ${activeTitle}.`, paragraphIdx: -1 },
+      {
+        text: useNaturalKoreanTts
+          ? `${chapter.number}화. ${activeTitle}.`
+          : `${t.chapterWord} ${chapter.number}. ${activeTitle}.`,
+        paragraphIdx: -1,
+      },
     ];
     activeParagraphs.forEach((paragraph, idx) => {
       const trimmed = paragraph.trim();
       if (!trimmed) return;
-      // Split very long paragraphs at sentence boundaries so mobile engines don't silently stall
-      if (trimmed.length <= 240) {
+      // Keep longer flowing paragraphs together for natural Korean storytelling rhythm
+      if (trimmed.length <= maxChunk) {
         items.push({ text: trimmed, paragraphIdx: idx });
       } else {
         const sentences = trimmed.match(/[^.!?。！？]+[.!?。！？]+["”’)]*\s*|[^.!?。！？]+$/g) ?? [
@@ -242,7 +260,7 @@ export function BookReader({
         ];
         let chunk = '';
         for (const s of sentences) {
-          if (chunk && chunk.length + s.length > 240) {
+          if (chunk && chunk.length + s.length > maxChunk) {
             items.push({ text: chunk.trim(), paragraphIdx: idx });
             chunk = s;
           } else {
@@ -255,16 +273,66 @@ export function BookReader({
       }
     });
     return items;
-  }, [t.chapterWord, chapter.number, activeTitle, activeParagraphs]);
+  }, [t.chapterWord, chapter.number, activeTitle, activeParagraphs, useNaturalKoreanTts]);
+
+  const fetchNaturalAudioUrl = useCallback(
+    (text: string): Promise<string> => {
+      const key = `${language}:Kore:${text}`;
+      const existing = audioCacheRef.current.get(key);
+      if (existing) return existing;
+
+      const task = (async () => {
+        const res = await fetch('/api/tts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, language, voice: 'Kore' }),
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.audioBase64) {
+          throw new Error(data?.error || 'Could not generate natural voice.');
+        }
+        const binary = atob(data.audioBase64 as string);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const blob = new Blob([bytes], { type: (data.mimeType as string) || 'audio/wav' });
+        const url = URL.createObjectURL(blob);
+        objectUrlsRef.current.push(url);
+        return url;
+      })().catch((err) => {
+        audioCacheRef.current.delete(key);
+        throw err;
+      });
+
+      audioCacheRef.current.set(key, task);
+      return task;
+    },
+    [language],
+  );
 
   const stopSpeech = useCallback(
     (forceCancel = false) => {
       clearRestartTimer();
       sessionRef.current += 1;
       utterancesRef.current = [];
+      if (audioRef.current) {
+        try {
+          audioRef.current.onended = null;
+          audioRef.current.onerror = null;
+          audioRef.current.pause();
+          audioRef.current.currentTime = 0;
+        } catch {
+          // Ignore audio stop errors
+        }
+        audioRef.current = null;
+      }
       if (
-        speechSupported &&
-        (forceCancel || isActiveSpeechRef.current || window.speechSynthesis.speaking || window.speechSynthesis.pending)
+        browserSpeechSupported &&
+        (forceCancel ||
+          isActiveSpeechRef.current ||
+          window.speechSynthesis.speaking ||
+          window.speechSynthesis.pending)
       ) {
         try {
           window.speechSynthesis.cancel();
@@ -274,16 +342,18 @@ export function BookReader({
       }
       isActiveSpeechRef.current = false;
       spokenIndexRef.current = 0;
+      queuePosRef.current = 0;
+      setIsSpeechLoading(false);
       setSpeechStatus('idle');
       setSpokenIndex(null);
       setSpeechNotice(null);
     },
-    [speechSupported, clearRestartTimer],
+    [browserSpeechSupported, clearRestartTimer],
   );
 
   const enqueueSpeech = useCallback(
     (startParagraphIdx: number, rate: number, useExplicitVoice: boolean) => {
-      if (!speechSupported) {
+      if (!browserSpeechSupported) {
         setSpeechNotice('Read Aloud is not supported in this browser. Try opening in Safari or Chrome.');
         return;
       }
@@ -383,7 +453,116 @@ export function BookReader({
 
       utterancesRef.current = created;
     },
-    [speechSupported, buildQueueItems, pickVoiceForLanguage, langOption.speechLang, clearRestartTimer],
+    [browserSpeechSupported, buildQueueItems, pickVoiceForLanguage, langOption.speechLang, clearRestartTimer],
+  );
+
+  const playNaturalQueue = useCallback(
+    async (startPos: number) => {
+      const items = buildQueueItems();
+      const safeStart = Math.max(0, Math.min(startPos, items.length - 1));
+      const sessionId = ++sessionRef.current;
+
+      if (audioRef.current) {
+        try {
+          audioRef.current.onended = null;
+          audioRef.current.onerror = null;
+          audioRef.current.pause();
+        } catch {
+          // Ignore
+        }
+        audioRef.current = null;
+      }
+
+      isActiveSpeechRef.current = true;
+      setSpeechNotice(null);
+      setSpeechStatus('playing');
+
+      for (let i = safeStart; i < items.length; i++) {
+        if (sessionRef.current !== sessionId) return;
+        const entry = items[i];
+        queuePosRef.current = i;
+        spokenIndexRef.current = entry.paragraphIdx;
+        setSpokenIndex(entry.paragraphIdx);
+
+        // Prefetch the next clip so paragraph transitions flow naturally
+        if (i + 1 < items.length) {
+          fetchNaturalAudioUrl(items[i + 1].text).catch(() => {});
+        }
+
+        let url: string;
+        try {
+          setIsSpeechLoading(true);
+          url = await fetchNaturalAudioUrl(entry.text);
+        } catch (err) {
+          if (sessionRef.current !== sessionId) return;
+          setIsSpeechLoading(false);
+          if (browserSpeechSupported) {
+            setSpeechNotice(
+              err instanceof Error
+                ? `${err.message} 기본 음성으로 이어 읽을게요.`
+                : '자연스러운 음성을 잠시 불러오지 못해 기본 음성으로 이어 읽을게요.',
+            );
+            enqueueSpeech(entry.paragraphIdx, speechRateRef.current, true);
+          } else {
+            isActiveSpeechRef.current = false;
+            setSpeechStatus('idle');
+            setSpeechNotice(
+              err instanceof Error ? err.message : '지금은 음성을 재생할 수 없어요.',
+            );
+          }
+          return;
+        }
+
+        if (sessionRef.current !== sessionId) return;
+        setIsSpeechLoading(false);
+
+        const audio = new Audio(url);
+        audio.playbackRate = speechRateRef.current;
+        if ('preservesPitch' in audio) {
+          audio.preservesPitch = true;
+        }
+        audioRef.current = audio;
+
+        const finished = await new Promise<'ended' | 'stopped' | 'error'>((resolve) => {
+          audio.onended = () => resolve('ended');
+          audio.onerror = () => resolve('error');
+          audio.play().catch(() => resolve('error'));
+        });
+
+        if (sessionRef.current !== sessionId) return;
+
+        if (finished === 'error') {
+          if (browserSpeechSupported) {
+            setSpeechNotice('기본 음성으로 이어 읽을게요.');
+            enqueueSpeech(entry.paragraphIdx, speechRateRef.current, true);
+          } else {
+            isActiveSpeechRef.current = false;
+            setSpeechStatus('idle');
+            setSpeechNotice('오디오를 재생하지 못했어요. 다시 눌러 주세요.');
+          }
+          return;
+        }
+
+        // Gentle breathing pause between paragraphs like a real audiobook narrator
+        if (i < items.length - 1) {
+          await new Promise<void>((resolve) => {
+            clearRestartTimer();
+            restartTimerRef.current = window.setTimeout(() => resolve(), 160);
+          });
+        }
+      }
+
+      if (sessionRef.current === sessionId) {
+        audioRef.current = null;
+        isActiveSpeechRef.current = false;
+        spokenIndexRef.current = 0;
+        queuePosRef.current = 0;
+        setIsSpeechLoading(false);
+        setSpeechStatus('idle');
+        setSpokenIndex(null);
+      }
+    },
+    [buildQueueItems, fetchNaturalAudioUrl, browserSpeechSupported, enqueueSpeech, clearRestartTimer],
   );
 
   const handleTogglePlayPause = () => {
@@ -393,6 +572,33 @@ export function BookReader({
     }
 
     clearRestartTimer();
+
+    if (useNaturalKoreanTts) {
+      if (speechStatus === 'playing') {
+        if (audioRef.current && !audioRef.current.paused) {
+          audioRef.current.pause();
+          setIsSpeechLoading(false);
+          setSpeechStatus('paused');
+        } else {
+          sessionRef.current += 1;
+          setIsSpeechLoading(false);
+          setSpeechStatus('paused');
+        }
+      } else if (speechStatus === 'paused') {
+        if (audioRef.current && audioRef.current.paused && audioRef.current.currentTime > 0) {
+          audioRef.current.playbackRate = speechRate;
+          setSpeechStatus('playing');
+          audioRef.current.play().catch(() => {
+            playNaturalQueue(queuePosRef.current);
+          });
+        } else {
+          playNaturalQueue(queuePosRef.current);
+        }
+      } else {
+        playNaturalQueue(0);
+      }
+      return;
+    }
 
     if (speechStatus === 'playing') {
       sessionRef.current += 1;
@@ -427,6 +633,14 @@ export function BookReader({
 
   const handleChangeRate = (nextRate: number) => {
     setSpeechRate(nextRate);
+    speechRateRef.current = nextRate;
+    if (useNaturalKoreanTts && audioRef.current) {
+      audioRef.current.playbackRate = nextRate;
+      if ('preservesPitch' in audioRef.current) {
+        audioRef.current.preservesPitch = true;
+      }
+      return;
+    }
     if (speechStatus === 'playing') {
       clearRestartTimer();
       const resumeIdx = spokenIndexRef.current ?? -1;
@@ -458,6 +672,20 @@ export function BookReader({
       clearRestartTimer();
       sessionRef.current += 1;
       utterancesRef.current = [];
+      if (audioRef.current) {
+        try {
+          audioRef.current.onended = null;
+          audioRef.current.onerror = null;
+          audioRef.current.pause();
+        } catch {
+          // Ignore
+        }
+        audioRef.current = null;
+      }
+      for (const url of objectUrlsRef.current) {
+        URL.revokeObjectURL(url);
+      }
+      objectUrlsRef.current = [];
       if (
         isActiveSpeechRef.current &&
         typeof window !== 'undefined' &&
@@ -553,7 +781,12 @@ export function BookReader({
                         : 'bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-xs hover:bg-stone-50 dark:hover:bg-stone-600'
                   }`}
                 >
-                  {speechStatus === 'playing' ? (
+                  {isSpeechLoading && speechStatus === 'playing' ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>{t.pause}</span>
+                    </>
+                  ) : speechStatus === 'playing' ? (
                     <>
                       <Pause className="w-3.5 h-3.5" />
                       <span>{t.pause}</span>

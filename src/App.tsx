@@ -533,7 +533,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FBF9F5] dark:bg-[#141413] text-[#1C1917] dark:text-[#EAE6DF] transition-colors duration-200">
-      {/* Top Navigation Bar: Strict 3-Zone Contract */}
+      {/* Top Navigation Bar: Single-row on Tablet/Desktop, clean 2-row wrapped on Mobile */}
       <header className="sticky top-0 z-40 bg-[#FBF9F5]/95 dark:bg-[#141413]/95 backdrop-blur-sm border-b border-stone-200 dark:border-stone-800">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
@@ -583,7 +583,7 @@ export default function App() {
               type="button"
               onClick={handleDownloadPdf}
               disabled={pdfState.generating}
-              className={`py-1 border-b-2 font-display text-sm font-medium disabled:opacity-60 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00583A] rounded ${
+              className={`py-1 border-b-2 font-display text-sm font-medium disabled:opacity-60 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00583A] ${
                 activeView === 'pdf'
                   ? 'border-[#00583A] dark:border-emerald-400 text-stone-900 dark:text-white font-semibold'
                   : 'border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
@@ -601,10 +601,10 @@ export default function App() {
           </div>
         </div>
 
-        {/* Compact Mobile View Switcher (keeps sticky header compact <= 15% vh) */}
+        {/* Clean wrapped mobile navigation (no scrollbar, no clipping, no duplicate Download PDF) */}
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-stone-200 dark:border-stone-800 px-4 py-2 flex items-center justify-between gap-2 overflow-x-auto font-display text-xs"
+          className="md:hidden border-t border-stone-200 dark:border-stone-800 px-3 py-2 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 font-display text-[11px]"
         >
           {(
             [
@@ -614,17 +614,16 @@ export default function App() {
               ['characters', t.navCharacters],
               ['author', t.navAuthor],
               ['settings', t.navSettings],
-              ['pdf', t.downloadPdf],
             ] as [ActiveView, string][]
           ).map(([view, label]) => (
             <button
               key={view}
               type="button"
-              onClick={() => (view === 'pdf' ? handleDownloadPdf() : navigateView(view))}
-              className={`px-2.5 py-1.5 rounded font-semibold whitespace-nowrap shrink-0 ${
+              onClick={() => navigateView(view)}
+              className={`px-2.5 py-1 rounded font-semibold whitespace-nowrap transition-colors ${
                 activeView === view
                   ? 'bg-[#00583A] text-white'
-                  : 'text-stone-600 dark:text-stone-400'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
               }`}
             >
               {label}
@@ -1072,7 +1071,7 @@ export default function App() {
 
                 {/* Interactive Part Filter Tabs */}
                 <div
-                  className="flex items-center gap-1 p-1 bg-stone-200/70 dark:bg-stone-800 rounded-lg overflow-x-auto max-w-full"
+                  className="flex items-center gap-1 p-1 bg-stone-200/70 dark:bg-stone-800 rounded-lg overflow-x-auto max-w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                   role="tablist"
                   aria-label="Filter chapters by part"
                 >

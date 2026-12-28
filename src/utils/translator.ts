@@ -16,7 +16,7 @@ export interface TranslatedDirectoryEntry {
   location: string;
 }
 
-const STORAGE_PREFIX = 'oj_tr_v1';
+const STORAGE_PREFIX = 'oj_tr_v2';
 const inflightChapter = new Map<string, Promise<TranslatedChapterContent>>();
 const inflightDirectory = new Map<string, Promise<TranslatedDirectoryEntry[]>>();
 

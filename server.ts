@@ -25,6 +25,21 @@ const SUPPORTED_TARGET_LANGUAGES: Record<string, string> = {
 const MAX_CACHE_ENTRIES = 500;
 const translationCache = new Map<string, unknown>();
 
+const MAX_TTS_CACHE_ENTRIES = 60;
+const ttsCache = new Map<string, string>();
+
+const TTS_LANGUAGE_MAP: Record<string, string> = {
+  ko: 'ko-KR',
+  en: 'en-GB',
+  ja: 'ja-JP',
+  zh: 'cmn-CN',
+  fr: 'fr-FR',
+  es: 'es-ES',
+  de: 'de-DE',
+};
+
+const ALLOWED_TTS_VOICES = new Set(['Kore', 'Zephyr', 'Puck', 'Charon', 'Fenrir']);
+
 function getCached(key: string): unknown | undefined {
   if (!translationCache.has(key)) return undefined;
   const val = translationCache.get(key);
@@ -43,6 +58,27 @@ function setCached(key: string, value: unknown): void {
   translationCache.set(key, value);
 }
 
+function getCachedTts(key: string): string | undefined {
+  if (!ttsCache.has(key)) return undefined;
+  const val = ttsCache.get(key);
+  ttsCache.delete(key);
+  ttsCache.set(key, val!);
+  return val;
+}
+
+function setCachedTts(key: string, value: string): void {
+  if (ttsCache.size >= MAX_TTS_CACHE_ENTRIES) {
+    const oldestKey = ttsCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      ttsCache.delete(oldestKey);
+    }
+  }
+  ttsCache.set(key, value);
+}
+
+let cachedAudioClient: GoogleGenAI | null = null;
+let cachedAudioKey = '';
+
 function getGeminiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return null;
@@ -50,6 +86,21 @@ function getGeminiClient(): GoogleGenAI | null {
     apiKey,
     httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
   });
+}
+
+// Audio transcription and TTS require v1beta (SDK 3.0+ defaults to v1).
+function getAudioGeminiClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return null;
+  if (!cachedAudioClient || cachedAudioKey !== apiKey) {
+    cachedAudioKey = apiKey;
+    cachedAudioClient = new GoogleGenAI({
+      apiKey,
+      apiVersion: 'v1beta',
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+    });
+  }
+  return cachedAudioClient;
 }
 
 function extractStatusCode(err: unknown): number {
@@ -160,6 +211,21 @@ Guidelines:
 - Preserve the exact number of items in every array ("paragraphs", "marginNotes", "entries") in the exact same order.
 - Return valid JSON matching the requested schema only.`;
 
+function buildTranslationSystemPrompt(targetLanguage: string): string {
+  if (targetLanguage !== 'ko') return TRANSLATION_SYSTEM_PROMPT;
+  return `${TRANSLATION_SYSTEM_PROMPT}
+
+Korean Literary & Audiobook Voice Rules (CRITICAL):
+- Translate like a beloved native Korean children's novel author and audiobook scriptwriter — NEVER like a stiff literal translator (번역투 절대 금지).
+- Give every sentence a natural, warm, musical Korean rhythm (리듬감과 말맛) so it sounds effortless and lively when read aloud in Korean.
+- Drop unnecessary English-style pronouns (그는, 그녀는, 그의, 그녀의, 당신, 그것들) whenever the subject is already clear from context.
+- Turn clunky passive phrasing (~되었다, ~해졌다, ~에 의해) into vivid, natural active Korean verbs.
+- Break long or tangled English sentences into smooth, breath-sized Korean phrases with natural punctuation so spoken cadence rises and falls organically.
+- Use classic warm Korean storytelling narration (~했다 / ~이었다) paired with natural spoken dialogue: cheerful 반말 between kids/brothers (오스카, 대니, 앨버트, 마야, 레오), and warm 자연스러운 해요체 with adults (존스 씨, 존스 부인, 앤더 씨, 힐스 선생님).
+- Bring scenes alive with tasteful native Korean sound and motion words (의성어·의태어 like 쿵!, 휙, 싱긋, 우르르, 반짝반짝, 투덜투덜, 꿀꺽) where they fit naturally.
+- Use consistent natural Korean names: 오스카, 대니, 존스 씨, 존스 부인, 앨버트, 앤더 씨, 앤더 책방, 엘러리, 브로드웨이, 오클랜드, 문스파이어, 코퍼빌, 나이트브램블, 위키대리, 테라코트, 스팅거 선생님, 힐스 선생님, 마야, 레오.`;
+}
+
 async function startServer() {
   const app = express();
   app.use(express.json({ limit: '100kb' }));
@@ -199,7 +265,7 @@ async function startServer() {
 
         const cacheKey = crypto
           .createHash('sha256')
-          .update(`ch:${targetLanguage}:${JSON.stringify(chapter)}`)
+          .update(`ch_v2:${targetLanguage}:${JSON.stringify(chapter)}`)
           .digest('hex');
 
         const cached = getCached(cacheKey);
@@ -212,8 +278,8 @@ async function startServer() {
           ai.interactions.create({
             model: 'gemini-helium',
             store: false,
-            system_instruction: TRANSLATION_SYSTEM_PROMPT,
-            generation_config: { thinking_level: 'low' },
+            system_instruction: buildTranslationSystemPrompt(targetLanguage),
+            generation_config: { thinking_level: targetLanguage === 'ko' ? 'medium' : 'low' },
             input: `Translate the following JSON chapter object into ${langName}:\n\n${JSON.stringify(chapter)}`,
             response_format: {
               type: 'text',
@@ -271,7 +337,7 @@ async function startServer() {
 
       const cacheKey = crypto
         .createHash('sha256')
-        .update(`dir:${targetLanguage}:${JSON.stringify(entries)}`)
+        .update(`dir_v2:${targetLanguage}:${JSON.stringify(entries)}`)
         .digest('hex');
 
       const cached = getCached(cacheKey);
@@ -284,8 +350,8 @@ async function startServer() {
         ai.interactions.create({
           model: 'gemini-helium',
           store: false,
-          system_instruction: TRANSLATION_SYSTEM_PROMPT,
-          generation_config: { thinking_level: 'low' },
+          system_instruction: buildTranslationSystemPrompt(targetLanguage),
+          generation_config: { thinking_level: targetLanguage === 'ko' ? 'medium' : 'low' },
           input: `Translate the "title", "summary", and "location" fields of every entry in this JSON array into ${langName}, keeping each "number" unchanged:\n\n${JSON.stringify(entries)}`,
           response_format: {
             type: 'text',
@@ -337,6 +403,99 @@ async function startServer() {
       }
       console.error('Translation error:', err instanceof Error ? err.message : 'Unknown error');
       res.status(502).json({ error: 'Could not complete translation right now. Please try again.' });
+    }
+  });
+
+  app.post('/api/tts', async (req: Request, res: Response) => {
+    try {
+      const body = req.body as Record<string, unknown>;
+      const rawText = typeof body?.text === 'string' ? body.text.trim() : '';
+      const lang = typeof body?.language === 'string' ? body.language : 'ko';
+      const requestedVoice = typeof body?.voice === 'string' ? body.voice : 'Kore';
+      const voice = ALLOWED_TTS_VOICES.has(requestedVoice) ? requestedVoice : 'Kore';
+
+      if (!rawText || rawText.length > 1500) {
+        res.status(400).json({ error: 'Text must be between 1 and 1500 characters.' });
+        return;
+      }
+
+      const speechLang = TTS_LANGUAGE_MAP[lang] ?? 'ko-KR';
+      const audioAi = getAudioGeminiClient();
+      if (!audioAi) {
+        res.status(503).json({
+          error: 'Voice service is not configured yet. Please check Settings > Secrets.',
+        });
+        return;
+      }
+
+      const cacheKey = crypto
+        .createHash('sha256')
+        .update(`tts_v1:${lang}:${voice}:${rawText}`)
+        .digest('hex');
+
+      const cached = getCachedTts(cacheKey);
+      if (cached) {
+        res.json({ audioBase64: cached, mimeType: 'audio/wav', cached: true });
+        return;
+      }
+
+      const stylePrompt =
+        lang === 'ko'
+          ? 'Warm, natural native Korean audiobook storyteller reading a children’s adventure novel. Authentic natural Seoul intonation with gentle musical rhythm, lyrical phrasing, warm breathing pauses at commas and dialogue, playful energy for kids speaking, never stiff, flat, or news-anchor robotic.'
+          : 'Warm, expressive audiobook storyteller reading a lively children’s adventure novel with gentle musical phrasing and natural pauses.';
+
+      const interaction = await callWithRetry(() =>
+        audioAi.interactions.create({
+          model: 'gemini-3.8-flash-lite-tts',
+          input: [
+            {
+              type: 'text',
+              text: rawText,
+              annotations: [
+                {
+                  type: 'speech_metadata',
+                  style: stylePrompt,
+                },
+              ],
+            },
+          ],
+          response_format: { type: 'audio' },
+          generation_config: {
+            speech_config: [
+              {
+                language: speechLang,
+                voice,
+              },
+            ],
+          },
+          store: false,
+        }),
+      );
+
+      const audioData = interaction.output_audio?.data;
+      if (!audioData) {
+        res.status(502).json({ error: 'Voice generator returned empty audio.' });
+        return;
+      }
+
+      setCachedTts(cacheKey, audioData);
+      res.json({ audioBase64: audioData, mimeType: 'audio/wav', cached: false });
+    } catch (err) {
+      const status = extractStatusCode(err);
+      if (status === 429) {
+        res.status(429).json({
+          error: 'Voice quota reached temporarily. Falling back to device voice.',
+        });
+        return;
+      }
+      if (status === 401 || status === 403) {
+        res.status(502).json({
+          error: 'Voice API key could not be verified. Please check Settings > Secrets.',
+        });
+        return;
+      }
+      console.error('TTS error:', err instanceof Error ? err.message : 'Unknown error');
+      res.status(502).json({ error: 'Could not generate natural voice right now.' });
     }
   });
 

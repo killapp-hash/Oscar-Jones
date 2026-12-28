@@ -134,6 +134,13 @@ export const BOOK3_CHAPTERS: Chapter[] = [
     summary: 'On the first sunny morning of 2027, the Jones family gathers over pancakes to write down their New Year’s goals—and wonder what adventures lie ahead.',
     readingTimeMinutes: 3,
     pullQuote: '“Goal Number One for 2027,” Oscar wrote neatly. “Keep my eyes wide open—because magic always shows up when you least expect it.”',
+    illustration: {
+      src: '/src/assets/images/bk3_ch4_goals_huffer_v2_1798485534825.jpg',
+      alt: 'The Jones family—with Mrs Jones in a brown Huffer t-shirt and jeans—gathered around a bright sunny kitchen table with pancakes, strawberries, maple syrup, and gel pens planning their 2027 New Year goals.',
+      caption: 'Fig. 3 — Over golden pancakes on the first sunny morning of 2027, Mr Jones, Mrs Jones, Danny, and Oscar write down their New Year’s goals.',
+      figureNumber: 'Fig. 3',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: '2027 Family Goals',
@@ -175,8 +182,8 @@ export const BOOK3_CHAPTERS: Chapter[] = [
     illustration: {
       src: '/src/assets/images/bk3_anders_books_return_1798319022986.jpg',
       alt: 'Sunny afternoon photograph of the two-storey stone castle-shaped bookshop Ander’s Books nestled along a quiet rural New Zealand main street.',
-      caption: 'Fig. 3 — Ander’s Books stands quietly along sunny Broadway, hiding the secret trapdoor and Blue Portal deep beneath its floor.',
-      figureNumber: 'Fig. 3',
+      caption: 'Fig. 4 — Ander’s Books stands quietly along sunny Broadway, hiding the secret trapdoor and Blue Portal deep beneath its floor.',
+      figureNumber: 'Fig. 4',
       aspect: '16:9',
     },
     marginNotes: [
@@ -217,8 +224,8 @@ export const BOOK3_CHAPTERS: Chapter[] = [
     illustration: {
       src: '/src/assets/images/bk3_rusty_wand_note_norock_1798319996032.jpg',
       alt: 'Photograph of a weathered rusty wand with intricate carved patterns on the bottom handle resting on folded ivory paper before a glowing Blue Portal archway.',
-      caption: 'Fig. 4 — Resting on ivory paper right in front of the Blue Portal lies the rusty wand with intricate carved patterns along its handle.',
-      figureNumber: 'Fig. 4',
+      caption: 'Fig. 5 — Resting on ivory paper right in front of the Blue Portal lies the rusty wand with intricate carved patterns along its handle.',
+      figureNumber: 'Fig. 5',
       aspect: '16:9',
     },
     marginNotes: [
@@ -256,11 +263,11 @@ export const BOOK3_CHAPTERS: Chapter[] = [
     readingTimeMinutes: 3,
     pullQuote: '“I made that portal under your town’s bookshop because I really liked Earth… and I don’t want anyone else finding out about it.”',
     illustration: {
-      src: '/assets/aistudio/image_a79a8386.png',
-      alt: 'Photograph of Oscar Jones with blonde hair wearing a dark navy blue Oxford shirt and black shorts laughing while flying on the Emerald Broom high above the city roofs and Emerald Line viaduct.',
-      caption: 'Fig. 5 — Oscar Jones soaring on the Emerald Broom high above Moonspire.',
-      figureNumber: 'Fig. 5',
-      aspect: '3:4',
+      src: '/assets/aistudio/image_a86e8fcc.png',
+      alt: 'Albert McNeil in his Moonspire Intermediate blazer and tie walking and laughing beside Oscar Jones in his dark navy blue Oxford shirt and black shorts outside the grand wrought-iron station gates.',
+      caption: 'Fig. 6 — Albert McNeil and Oscar Jones walk laughing through the station gates on their way into Moonspire.',
+      figureNumber: 'Fig. 6',
+      aspect: '16:9',
     },
     marginNotes: [
       {
@@ -300,13 +307,6 @@ export const BOOK3_CHAPTERS: Chapter[] = [
     summary: 'Oscar and Albert ride Emerald Line B to buy Oscar an Emerald Broom at the gift shop, chatting all about Moonspire Intermediate along the way.',
     readingTimeMinutes: 3,
     pullQuote: '“Wait—so you don’t want to enrol at Moonspire Intermediate?” Albert asked. Oscar grinned. “Nah. I like Ellery too much—just teach me the cool tricks!”',
-    illustration: {
-      src: '/src/assets/images/bk3_oscar_emerald_broom_1798320362490.jpg',
-      alt: 'Close-up photograph of Oscar’s handcrafted Emerald Broom resting horizontally on a simple oak stand, featuring a polished deep metallic emerald-green wooden handle, brushed brass collar, and golden birch bristles bound with a dark emerald ribbon.',
-      caption: 'Fig. 6 — Oscar’s starter Emerald Broom resting on its oak rack, with a deep emerald-green handle, brass collar, and neatly bound golden bristles.',
-      figureNumber: 'Fig. 6',
-      aspect: '16:9',
-    },
     marginNotes: [
       {
         label: 'Emerald Line B',

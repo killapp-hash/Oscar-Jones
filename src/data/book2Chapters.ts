@@ -18,6 +18,13 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     summary: 'On a quiet Saturday afternoon, Oscar walks down Broadway toward the castle-like Ander’s Books with pocket money and his copper mini bus.',
     readingTimeMinutes: 2,
     pullQuote: 'His bookshelf at home was looking painfully empty, and there was only one place in Ellery to fix that.',
+    illustration: {
+      src: '/src/assets/images/bk2_ch1_walk_anders_1798484114293.jpg',
+      alt: 'Oscar walking along sunny Broadway in Ellery toward the stone castle-shaped bookshop Ander’s Books.',
+      caption: 'Fig. 1 — On a sunny Saturday afternoon, Oscar walks down Broadway toward the castle-like stone walls of Ander’s Books.',
+      figureNumber: 'Fig. 1',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Pocket Souvenir',
@@ -78,10 +85,10 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     readingTimeMinutes: 2,
     pullQuote: 'Hovering in the middle of the cavern, humming like a giant tuning fork, was a swirling Blue Portal rimmed in pale silver light.',
     illustration: {
-      src: '/src/assets/images/portal_underground_1798253913499.jpg',
-      alt: 'Painterly illustration of stone spiral stairs descending beneath Ander’s Books to a glowing silver-rimmed Blue Portal in an underground cavern.',
-      caption: 'Fig. 1 — Deep beneath Ander’s Books, stone steps wind down into a vaulted cavern where the humming Blue Portal waits.',
-      figureNumber: 'Fig. 1',
+      src: '/assets/aistudio/image_52e0aa92.png',
+      alt: 'Blonde-haired Oscar in a dark blue Oxford shirt, black shorts, and backpack descending lantern-lit wooden stairs flanked by stone walls and bookshelves toward the glowing Blue Portal beneath Ander’s Books.',
+      caption: 'Fig. 2 — Beneath Ander’s Books, Oscar heads down lantern-lit cellar stairs lined with bookshelves toward the glowing Blue Portal.',
+      figureNumber: 'Fig. 2',
       aspect: '16:9',
     },
     marginNotes: [
@@ -189,6 +196,13 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     summary: 'Oscar brews Fizz-Copper Solvent into twenty-four throwable glass flasks—and practises his throwing aim on an empty tin bucket.',
     readingTimeMinutes: 3,
     pullQuote: 'With leather gloves on, Oscar and Finch ladled the glowing cyan liquid into twenty-four thin, fragile glass flasks.',
+    illustration: {
+      src: '/src/assets/images/bk2_ch6_making_potion_1798484113560.jpg',
+      alt: 'Oscar wearing brown leather gloves in a stone apothecary cellar carefully ladling glowing turquoise Fizz-Copper Solvent from a copper cauldron into thin glass flasks.',
+      caption: 'Fig. 3 — Wearing thick leather gloves inside the apothecary cellar, Oscar ladles glowing Fizz-Copper Solvent into delicate glass flasks.',
+      figureNumber: 'Fig. 3',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Part 2: Make',
@@ -225,10 +239,10 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     readingTimeMinutes: 3,
     pullQuote: 'Lead the shot, Oscar reminded himself. Throw where they’re going to be, not where they were.',
     illustration: {
-      src: '/src/assets/images/spiky_forest_1798253913377.jpg',
-      alt: 'Painterly illustration of sharp metallic moving spikes patrolling a pine forest path as glowing cyan splash-potion bottles burst into turquoise foam.',
-      caption: 'Fig. 2 — Throwable Fizz-Copper Solvent flasks shatter across The Spiky Forest trail, dissolving the Bramblesnaps into sparkling mist.',
-      figureNumber: 'Fig. 2',
+      src: '/src/assets/images/bk2_spiky_forest_real_1798483235536.jpg',
+      alt: 'Photorealistic twilight pine forest trail where sharp dark spikes erupt from the mud and shattered glass potion flasks release glowing turquoise-emerald mist.',
+      caption: 'Fig. 4 — Throwable Fizz-Copper Solvent flasks shatter across The Spiky Forest trail, dissolving the Bramblesnaps into sparkling mist.',
+      figureNumber: 'Fig. 4',
       aspect: '16:9',
     },
     marginNotes: [
@@ -277,8 +291,8 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     illustration: {
       src: '/src/assets/images/wizard_maze_1798253914120.jpg',
       alt: 'Painterly illustration of a towering stone-and-ivy magical maze in a sunlit meadow with a glowing Blue Portal at the centre courtyard.',
-      caption: 'Fig. 3 — Barnaby the Bored Wizard’s towering twelve-foot labyrinth spirals around the Blue Portal at the edge of Nightbramble.',
-      figureNumber: 'Fig. 3',
+      caption: 'Fig. 5 — Barnaby the Bored Wizard’s towering twelve-foot labyrinth spirals around the Blue Portal at the edge of Nightbramble.',
+      figureNumber: 'Fig. 5',
       aspect: '16:9',
     },
     marginNotes: [
@@ -349,8 +363,8 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     illustration: {
       src: '/src/assets/images/mclaren_ellery_black_1798255066177.jpg',
       alt: 'Golden-hour street photograph of a sleek glossy black McLaren supercar gliding down a quiet New Zealand main street past a red-and-white railway station.',
-      caption: 'Fig. 4 — A gleaming black McLaren cruises quietly past Ellery’s old red-and-white railway station on a sunny Saturday afternoon.',
-      figureNumber: 'Fig. 4',
+      caption: 'Fig. 6 — A gleaming black McLaren cruises quietly past Ellery’s old red-and-white railway station on a sunny Saturday afternoon.',
+      figureNumber: 'Fig. 6',
       aspect: '16:9',
     },
     marginNotes: [
@@ -382,6 +396,13 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     summary: 'As summer December arrives in Ellery, the Jones family hauls out dusty ornament boxes to turn their minimalist living room into a festive wonderland.',
     readingTimeMinutes: 3,
     pullQuote: 'By the time they stepped back, the minimalist brick house had officially surrendered to Christmas.',
+    illustration: {
+      src: '/src/assets/images/bk2_ch11_tree_brown_huffer_1798485383984.jpg',
+      alt: 'Mr Jones, Mrs Jones in a brown Huffer t-shirt and jeans, Danny, and Oscar decorating a tall Christmas tree together beside sunny windows in their minimalist New Zealand brick house.',
+      caption: 'Fig. 7 — The Jones family hangs fairy lights, baubles, and tinsel as their minimalist brick house officially surrenders to Christmas.',
+      figureNumber: 'Fig. 7',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'NZ Summer Christmas',
@@ -417,8 +438,8 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     illustration: {
       src: '/src/assets/images/naughty_elf_oven_1798253917141.jpg',
       alt: 'Warm morning photograph of a cheeky red-suited Christmas elf doll wearing tiny sunglasses and holding a wooden spoon inside a black countertop pizza oven dusted with flour and green sparkle.',
-      caption: 'Fig. 5 — Caught red-handed inside the middle pizza oven with a tiny wooden spoon and a pinch of glittering emerald dust.',
-      figureNumber: 'Fig. 5',
+      caption: 'Fig. 8 — Caught red-handed inside the middle pizza oven with a tiny wooden spoon and a pinch of glittering emerald dust.',
+      figureNumber: 'Fig. 8',
       aspect: '16:9',
     },
     marginNotes: [
@@ -515,6 +536,13 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     summary: 'A sudden beat of drums draws the crowd toward the old railway station, where fire performers spin dazzling golden ribbons through the twilight.',
     readingTimeMinutes: 2,
     pullQuote: 'Twin blazing hoops spun faster and faster until golden sparks painted huge glowing circles across the twilight sky.',
+    illustration: {
+      src: '/src/assets/images/bk2_ch15_fire_show_ellery_1798484175873.jpg',
+      alt: 'Fire performer spinning twin blazing hoops in front of the red-and-white Ellery railway station while families watch from picnic blankets at dusk.',
+      caption: 'Fig. 9 — Twin blazing hoops paint huge golden circles in front of the Ellery railway station as crowds cheer along Station Green.',
+      figureNumber: 'Fig. 9',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Red-and-White Backdrop',
@@ -547,8 +575,8 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     illustration: {
       src: '/src/assets/images/broadway_night_parade_1798253915957.jpg',
       alt: 'Twilight photograph of a joyful small-town Christmas parade with glowing fairy lights, a Santa sleigh float, and a decorated tractor beneath falling foam snow.',
-      caption: 'Fig. 6 — Fairy lights, foam snow, a glowing Santa sleigh, and a fairy-lit farm tractor turn Broadway into a winter wonderland.',
-      figureNumber: 'Fig. 6',
+      caption: 'Fig. 10 — Fairy lights, foam snow, a glowing Santa sleigh, and a fairy-lit farm tractor turn Broadway into a winter wonderland.',
+      figureNumber: 'Fig. 10',
       aspect: '16:9',
     },
     marginNotes: [
@@ -613,6 +641,13 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     summary: 'Warm summer sun fills the brick house as the family spends Christmas Eve baking, glazing ham, crafting cookies, and getting ready for the big day.',
     readingTimeMinutes: 3,
     pullQuote: 'Every benchtop disappeared beneath mixing bowls, icing bags, pineapple rings, and the unmistakable smell of warm cinnamon and wood-fired garlic bread.',
+    illustration: {
+      src: '/src/assets/images/bk2_ch18_kitchen_huffer_fix_1798485407261.jpg',
+      alt: 'The Jones family—with Mrs Jones wearing a brown Huffer t-shirt and jeans—baking Christmas cookies, icing treats, glazing ham with pineapple rings, and preparing wood-fired garlic bread in their sunny minimalist kitchen.',
+      caption: 'Fig. 11 — Christmas Eve in the kitchen: cookies, icing bags, pineapple-ring glazed ham, and wood-fired garlic bread fill the benchtop.',
+      figureNumber: 'Fig. 11',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Festive Feast Prep',
@@ -673,6 +708,13 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     summary: 'Bursting downstairs to half-eaten cookies and a mountain of wrapping paper, Oscar and Danny celebrate the best Christmas morning ever.',
     readingTimeMinutes: 3,
     pullQuote: 'Sitting proudly right at the front of the pile was the one gift Oscar never expected to see under his tree.',
+    illustration: {
+      src: '/src/assets/images/bk2_christmas_morning_1798483237612.jpg',
+      alt: 'Oscar and Danny laughing on the sunny living room floor beside torn wrapping paper, a box of colourful LEGO bricks, half-eaten cookies, and a lit Christmas tree.',
+      caption: 'Fig. 12 — Christmas morning in Ellery: Oscar and Danny burst into wrapping paper and LEGO beside half-eaten cookies and the glowing tree.',
+      figureNumber: 'Fig. 12',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Clues by the Door',
@@ -690,7 +732,7 @@ export const BOOK2_CHAPTERS: Chapter[] = [
       'They thundered down the hall right behind a sleepy-eyed Mr and Mrs Jones, skidding to a halt at the edge of the lounge.',
       'The glowing Christmas tree looked dazzling in the crisp morning light—and beneath every lowest branch spilled twice as many neatly wrapped presents as the night before. Over by the front hallway, the gingerbread cookies had vanished down to a neat ring of crumbs, the milk glass stood empty, and half the carrot had clearly been nibbled straight through.',
       '“He came!” Danny gasped, zooming straight toward the gifts like a rocket.',
-      'For the next glorious hour, the minimalist brick house drowned happily in torn red-and-gold wrapping paper, squeals of excitement, and crinkling bows. Danny ripped open a massive LEGO stunt-ramp set and a glowing toy fire truck. Mrs Jones smiled over new watercolour brushes and a framed art book, while Mr Jones burst out laughing over a custom apron printed with “KING OF THREE PIZZA OVENS.”',
+      'For the next glorious hour, the minimalist brick house drowned happily in torn red-and-gold wrapping paper, squeals of excitement, and crinkling bows. Danny ripped open a massive LEGO stunt-ramp set, a cement mixer and a glowing toy fire truck. Mrs Jones smiled over new watercolour brushes and a framed art book, while Mr Jones burst out laughing over a custom apron printed with “KING OF THREE PIZZA OVENS.”',
       'Then Oscar reached for the last heavy rectangular box tucked right behind the tree trunk—wrapped neatly in deep green paper with a gold ribbon.',
       'He tore open one corner. Wait… no way.',
       'Right there, gleaming brightly on the glossy box cover, was the double-decker LEGO City Tour Bus—the exact $60 set he had stared at in Westfield Newmarket all those weeks ago.',

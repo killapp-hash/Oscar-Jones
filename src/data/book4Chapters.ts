@@ -137,8 +137,8 @@ export const BOOK4_CHAPTERS: Chapter[] = [
     illustration: {
       src: '/src/assets/images/book4_castle_office_chippy_1798433197133.jpg',
       alt: 'Close-up photograph of a cream school enrolment form next to a white-and-grey seagull feather quill pen ("chippy") and glass inkwell inside a vaulted stone castle school hallway, with a long line of mufti students waiting outside the school office.',
-      caption: 'Fig. 4 — Every student waits in the same long line outside the school office before writing their five-minute form with a chippy—a magic seagull feather.',
-      figureNumber: 'Fig. 4',
+      caption: 'Fig. 3 — Every student waits in the same long line outside the school office before writing their five-minute form with a chippy—a magic seagull feather.',
+      figureNumber: 'Fig. 3',
       aspect: '16:9',
     },
     marginNotes: [
@@ -179,8 +179,8 @@ export const BOOK4_CHAPTERS: Chapter[] = [
     illustration: {
       src: '/src/assets/images/book4_ch5_castle_same_fixed_clean.jpg',
       alt: 'Oscar Jones in his dark navy blue Oxford shirt and black shorts smiling happily next to Albert McNeil in his black ST. GERMAIN hoodie in the cobblestone castle school courtyard beside the wooden noticeboard, both holding matching Class 7-8B placement sheets.',
-      caption: 'Fig. 5 — Both boys grin beside the noticeboard in the castle courtyard in their mufti clothes—Oscar (Year 7) and Albert (Year 8) are in the exact same class, Class 7-8B, starting tomorrow!',
-      figureNumber: 'Fig. 5',
+      caption: 'Fig. 4 — Both boys grin beside the noticeboard in the castle courtyard in their mufti clothes—Oscar (Year 7) and Albert (Year 8) are in the exact same class, Class 7-8B, starting tomorrow!',
+      figureNumber: 'Fig. 4',
       aspect: '16:9',
     },
     marginNotes: [
@@ -218,6 +218,13 @@ export const BOOK4_CHAPTERS: Chapter[] = [
     summary: 'On the walk to school, Oscar worries he is way behind the other kids in magic—until Albert tells him a huge secret about how Moonspire lessons work.',
     readingTimeMinutes: 3,
     pullQuote: '“New year magic never links to last year—so you aren’t behind at all!”',
+    illustration: {
+      src: '/src/assets/images/bk4_first_day_walk_1798483580399.jpg',
+      alt: 'Oscar and Albert walking happily in mufti along the sunlit cobblestone lane leading to the black-turret grey stone castle of Moonspire Intermediate.',
+      caption: 'Fig. 5 — Walking to Moonspire Intermediate on Day 1: Albert reassures Oscar that new-year magic never links to previous years.',
+      figureNumber: 'Fig. 5',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'No Need to Stress',
@@ -593,6 +600,13 @@ export const BOOK4_CHAPTERS: Chapter[] = [
     summary: 'Block 8 is PE on the sunny castle field—relay races, cone dribbling, and a friendly team game with Mrs. Hills while wearing comfy mufti clothes.',
     readingTimeMinutes: 3,
     pullQuote: '“On your marks, get set—go! First team past the orange cone wins!”',
+    illustration: {
+      src: '/src/assets/images/bk4_block8_pe_field_1798483580678.jpg',
+      alt: 'Oscar and Albert laughing as they jog around bright orange cones during Block 8 PE on the green grass field in front of Moonspire Intermediate while Mrs. Hills cheers.',
+      caption: 'Fig. 10 — Block 8: PE on the sunny castle playing field, with Oscar and Albert racing around orange cones while Mrs. Hills cheers them on.',
+      figureNumber: 'Fig. 10',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Block 8 Sport',
@@ -625,6 +639,13 @@ export const BOOK4_CHAPTERS: Chapter[] = [
     summary: 'In the final block of the day, Mrs. Hills teaches Class 7-8B the easiest wand tricks of all—including how to highlight and erase neatly like a pro!',
     readingTimeMinutes: 3,
     pullQuote: '“Tap once to highlight in yellow—tap twice to erase it clean!”',
+    illustration: {
+      src: '/src/assets/images/bk4_wand_guide_class_1798483239362.jpg',
+      alt: 'Albert and Oscar smiling side-by-side at wooden desks in the stone castle classroom while practising gentle wand flicks over open notebooks and pastel highlighters, with Mrs. Hills watching in the background.',
+      caption: 'Fig. 11 — Block 9: The Ultimate Wand Guide—Oscar and Albert learn how to highlight and erase neatly with a gentle flick of their wands while Mrs. Hills smiles behind them.',
+      figureNumber: 'Fig. 11',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Wand Basics',
@@ -658,6 +679,13 @@ export const BOOK4_CHAPTERS: Chapter[] = [
     summary: 'At the three o’clock bell, Oscar packs up all eight textbooks and his cool stationery and walks out the castle gates with Albert, already excited for Day 2.',
     readingTimeMinutes: 3,
     pullQuote: '“Best first day ever—even with Mr. Stinger!”',
+    illustration: {
+      src: '/src/assets/images/bk4_hometime_gates_1798483581480.jpg',
+      alt: 'Golden afternoon sunlight over Oscar and Albert smiling as they walk out through the open black wrought-iron gates of Moonspire Intermediate carrying their school backpacks.',
+      caption: 'Fig. 12 — Hometime at three o’clock: Oscar and Albert grin as they walk out through the front gates of Moonspire Intermediate after Day 1.',
+      figureNumber: 'Fig. 12',
+      aspect: '16:9',
+    },
     marginNotes: [
       {
         label: 'Nothing Left Behind',
