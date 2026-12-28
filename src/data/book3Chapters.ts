@@ -256,11 +256,11 @@ export const BOOK3_CHAPTERS: Chapter[] = [
     readingTimeMinutes: 3,
     pullQuote: '“I made that portal under your town’s bookshop because I really liked Earth… and I don’t want anyone else finding out about it.”',
     illustration: {
-      src: '/src/assets/images/bk3_albert_mcneil_real_1798319277404.jpg',
-      alt: 'Photograph of cheerful twelve-year-old wizard Albert McNeil outside wrought-iron station gates wearing a white suit shirt and trousers, black suit jacket with silver crest, and blue-and-green striped tie.',
-      caption: 'Fig. 5 — Twelve-year-old Albert McNeil waits outside the station gates on his very last day of Year 7 at Moonspire Intermediate.',
+      src: '/assets/aistudio/image_a79a8386.png',
+      alt: 'Photograph of Oscar Jones with blonde hair wearing a dark navy blue Oxford shirt and black shorts laughing while flying on the Emerald Broom high above the city roofs and Emerald Line viaduct.',
+      caption: 'Fig. 5 — Oscar Jones soaring on the Emerald Broom high above Moonspire.',
       figureNumber: 'Fig. 5',
-      aspect: '16:9',
+      aspect: '3:4',
     },
     marginNotes: [
       {

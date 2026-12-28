@@ -3,17 +3,16 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  Download,
   Loader2,
   Map as MapIcon,
   Image as ImageIcon,
   List,
   SlidersHorizontal,
-  X,
 } from 'lucide-react';
 import { CHAPTERS, COVER_ILLUSTRATION, type StoryMode } from './data/chapters';
 import { BOOK2_CHAPTERS, BOOK2_COVER_ILLUSTRATION } from './data/book2Chapters';
 import { BOOK3_CHAPTERS, BOOK3_COVER_ILLUSTRATION } from './data/book3Chapters';
+import { BOOK4_CHAPTERS, BOOK4_COVER_ILLUSTRATION } from './data/book4Chapters';
 import {
   getLanguageOption,
   getUiStrings,
@@ -30,11 +29,17 @@ import { GalleryView } from './components/GalleryView';
 import { SettingsView } from './components/SettingsView';
 import { AboutAuthorView } from './components/AboutAuthorView';
 import { CharactersView } from './components/CharactersView';
+import { PdfExportView } from './components/PdfExportView';
 import { ResilientImage } from './components/ResilientImage';
-import { generateBookPdf } from './utils/pdfGenerator';
+import {
+  generateBookPdf,
+  PDF_SIZE_PRESETS,
+  type PdfFontId,
+  type PdfSizePreset,
+} from './utils/pdfGenerator';
 
-type ActiveView = 'cover' | 'contents' | 'reader' | 'map' | 'gallery' | 'characters' | 'author' | 'settings';
-type BookNumber = 1 | 2 | 3;
+type ActiveView = 'cover' | 'contents' | 'reader' | 'map' | 'gallery' | 'characters' | 'author' | 'settings' | 'pdf';
+type BookNumber = 1 | 2 | 3 | 4;
 
 const BOOK1_PARTS = [
   'All Parts',
@@ -61,12 +66,21 @@ const BOOK3_PARTS = [
   'Part V · Home Before Dark & 2027 Ahead',
 ] as const;
 
+const BOOK4_PARTS = [
+  'All Parts',
+  'Part I · Back Through the Blue Portal',
+  'Part II · Getting Ready for School',
+  'Part III · Ready for Term 1',
+  'Part IV · First Day of School',
+  'Part V · Lunch, Afternoon & Home',
+] as const;
+
 export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>('cover');
   const [activeBook, setActiveBook] = useState<BookNumber>(() => {
     try {
       const saved = localStorage.getItem('ellery_active_book');
-      return saved === '3' ? 3 : saved === '2' ? 2 : 1;
+      return saved === '4' ? 4 : saved === '3' ? 3 : saved === '2' ? 2 : 1;
     } catch {
       return 1;
     }
@@ -102,6 +116,16 @@ export default function App() {
     }
   });
 
+  const [currentChapterBook4, setCurrentChapterBook4] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('ellery_book4_current_chapter');
+      const parsed = saved ? Number(saved) : 1;
+      return parsed >= 1 && parsed <= BOOK4_CHAPTERS.length ? parsed : 1;
+    } catch {
+      return 1;
+    }
+  });
+
   const [readChaptersBook1, setReadChaptersBook1] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('ellery_read_chapters');
@@ -123,6 +147,15 @@ export default function App() {
   const [readChaptersBook3, setReadChaptersBook3] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('ellery_book3_read_chapters');
+      return saved ? (JSON.parse(saved) as number[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [readChaptersBook4, setReadChaptersBook4] = useState<number[]>(() => {
+    try {
+      const saved = localStorage.getItem('ellery_book4_read_chapters');
       return saved ? (JSON.parse(saved) as number[]) : [];
     } catch {
       return [];
@@ -177,25 +210,17 @@ export default function App() {
   const [translatedDir, setTranslatedDir] = useState<TranslatedDirectoryEntry[] | null>(null);
   const [dirLoading, setDirLoading] = useState<boolean>(false);
 
-  const [settingsUnlocked, setSettingsUnlocked] = useState<boolean>(false);
   const [partFilter, setPartFilter] = useState<string>('All Parts');
-  const [showPdfChooser, setShowPdfChooser] = useState<boolean>(false);
+  const [pdfBook, setPdfBook] = useState<BookNumber>(activeBook);
+  const [pdfFont, setPdfFont] = useState<PdfFontId>('default');
+  const [pdfSizePreset, setPdfSizePreset] = useState<PdfSizePreset>('default');
+  const [pdfCustomSize, setPdfCustomSize] = useState<string>('16');
+  const [pdfPagesPerSheet, setPdfPagesPerSheet] = useState<1 | 2>(1);
   const [pdfState, setPdfState] = useState<{
     generating: boolean;
     status: string;
     error: string | null;
   }>({ generating: false, status: '', error: null });
-
-  useEffect(() => {
-    if (!showPdfChooser) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setShowPdfChooser(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [showPdfChooser]);
 
   useEffect(() => {
     if (paperTheme === 'night') {
@@ -268,6 +293,22 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem('ellery_book4_current_chapter', String(currentChapterBook4));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [currentChapterBook4]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ellery_book4_read_chapters', JSON.stringify(readChaptersBook4));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [readChaptersBook4]);
+
+  useEffect(() => {
+    try {
       localStorage.setItem('ellery_font_scale', fontScale);
     } catch {
       // Ignore storage errors
@@ -308,7 +349,13 @@ export default function App() {
     }
 
     const list =
-      activeBook === 3 ? BOOK3_CHAPTERS : activeBook === 2 ? BOOK2_CHAPTERS : CHAPTERS;
+      activeBook === 4
+        ? BOOK4_CHAPTERS
+        : activeBook === 3
+          ? BOOK3_CHAPTERS
+          : activeBook === 2
+            ? BOOK2_CHAPTERS
+            : CHAPTERS;
     setDirLoading(true);
     translateDirectory(list, activeBook, language)
       .then((entries) => {
@@ -340,7 +387,9 @@ export default function App() {
       setActiveBook(bookOverride);
       setPartFilter('All Parts');
     }
-    if (targetBook === 3) {
+    if (targetBook === 4) {
+      setCurrentChapterBook4(num);
+    } else if (targetBook === 3) {
       setCurrentChapterBook3(num);
     } else if (targetBook === 2) {
       setCurrentChapterBook2(num);
@@ -357,7 +406,11 @@ export default function App() {
   };
 
   const toggleReadChapter = (num: number) => {
-    if (activeBook === 3) {
+    if (activeBook === 4) {
+      setReadChaptersBook4((prev) =>
+        prev.includes(num) ? prev.filter((item) => item !== num) : [...prev, num],
+      );
+    } else if (activeBook === 3) {
       setReadChaptersBook3((prev) =>
         prev.includes(num) ? prev.filter((item) => item !== num) : [...prev, num],
       );
@@ -380,21 +433,42 @@ export default function App() {
     setLanguage('en');
   };
 
-  const handleDownloadPdf = () => {
-    if (pdfState.generating) return;
-    setShowPdfChooser(true);
+  const resolvePdfSizePx = (): number => {
+    if (pdfSizePreset === 'other') {
+      const parsed = Number(pdfCustomSize);
+      if (Number.isFinite(parsed) && parsed >= 9 && parsed <= 32) {
+        return Math.round(parsed);
+      }
+      return 15;
+    }
+    return PDF_SIZE_PRESETS.find((preset) => preset.id === pdfSizePreset)?.px ?? 15;
   };
 
-  const startDownloadPdf = async (chosenBook: BookNumber) => {
+  const handleDownloadPdf = () => {
+    if (activeView !== 'pdf') {
+      setPdfBook(activeBook);
+    }
+    navigateView('pdf');
+  };
+
+  const startPdfOutput = async (chosenBook: BookNumber, outputMode: 'download' | 'print' = 'download') => {
     if (pdfState.generating) return;
-    setShowPdfChooser(false);
+    const fontSizePx = resolvePdfSizePx();
     setPdfState({ generating: true, status: 'Preparing PDF…', error: null });
     try {
       await generateBookPdf(
         (_step, _total, status) => {
           setPdfState({ generating: true, status, error: null });
         },
-        { showImages, storyMode, bookNumber: chosenBook },
+        {
+          showImages,
+          storyMode,
+          bookNumber: chosenBook,
+          fontId: pdfFont,
+          fontSizePx,
+          pagesPerSheet: pdfPagesPerSheet,
+          mode: outputMode,
+        },
       );
       setPdfState({ generating: false, status: '', error: null });
     } catch {
@@ -407,17 +481,37 @@ export default function App() {
   };
 
   const activeChapters =
-    activeBook === 3 ? BOOK3_CHAPTERS : activeBook === 2 ? BOOK2_CHAPTERS : CHAPTERS;
+    activeBook === 4
+      ? BOOK4_CHAPTERS
+      : activeBook === 3
+        ? BOOK3_CHAPTERS
+        : activeBook === 2
+          ? BOOK2_CHAPTERS
+          : CHAPTERS;
   const activeParts =
-    activeBook === 3 ? BOOK3_PARTS : activeBook === 2 ? BOOK2_PARTS : BOOK1_PARTS;
+    activeBook === 4
+      ? BOOK4_PARTS
+      : activeBook === 3
+        ? BOOK3_PARTS
+        : activeBook === 2
+          ? BOOK2_PARTS
+          : BOOK1_PARTS;
   const currentChapterNum =
-    activeBook === 3
-      ? currentChapterBook3
-      : activeBook === 2
-        ? currentChapterBook2
-        : currentChapterBook1;
+    activeBook === 4
+      ? currentChapterBook4
+      : activeBook === 3
+        ? currentChapterBook3
+        : activeBook === 2
+          ? currentChapterBook2
+          : currentChapterBook1;
   const readChapters =
-    activeBook === 3 ? readChaptersBook3 : activeBook === 2 ? readChaptersBook2 : readChaptersBook1;
+    activeBook === 4
+      ? readChaptersBook4
+      : activeBook === 3
+        ? readChaptersBook3
+        : activeBook === 2
+          ? readChaptersBook2
+          : readChaptersBook1;
   const t = getUiStrings(language);
   const langMeta = getLanguageOption(language);
 
@@ -451,46 +545,49 @@ export default function App() {
             Oscar Jones
           </button>
 
-          {/* Zone 2: Clean Single-Line Nav Links */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6 font-display text-sm font-medium text-stone-600 dark:text-stone-400"
-          >
-            {(
-              [
-                ['cover', t.navCover],
-                ['contents', t.navContents],
-                ['gallery', t.navGallery],
-                ['characters', t.navCharacters],
-                ['author', t.navAuthor],
-                ['settings', t.navSettings],
-              ] as [ActiveView, string][]
-            ).map(([view, label]) => {
-              const isActive = activeView === view;
-              return (
-                <button
-                  key={view}
-                  type="button"
-                  onClick={() => navigateView(view)}
-                  className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'border-[#00583A] dark:border-emerald-400 text-stone-900 dark:text-white font-semibold'
-                      : 'border-transparent hover:text-stone-900 dark:hover:text-white'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </nav>
+          {/* Right Navigation Links + Download PDF evenly spaced */}
+          <div className="flex items-center gap-6 shrink-0">
+            <nav
+              aria-label="Primary navigation"
+              className="hidden md:flex items-center gap-6 font-display text-sm font-medium text-stone-600 dark:text-stone-400"
+            >
+              {(
+                [
+                  ['cover', t.navCover],
+                  ['contents', t.navContents],
+                  ['gallery', t.navGallery],
+                  ['characters', t.navCharacters],
+                  ['author', t.navAuthor],
+                  ['settings', t.navSettings],
+                ] as [ActiveView, string][]
+              ).map(([view, label]) => {
+                const isActive = activeView === view;
+                return (
+                  <button
+                    key={view}
+                    type="button"
+                    onClick={() => navigateView(view)}
+                    className={`py-1 border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'border-[#00583A] dark:border-emerald-400 text-stone-900 dark:text-white font-semibold'
+                        : 'border-transparent hover:text-stone-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </nav>
 
-          {/* Zone 3: 1 Primary Action */}
-          <div className="flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={handleDownloadPdf}
               disabled={pdfState.generating}
-              className="px-4 py-2 rounded-md bg-[#00583A] hover:bg-[#00442D] disabled:opacity-70 text-white font-display text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#00583A]"
+              className={`py-1 border-b-2 font-display text-sm font-medium disabled:opacity-60 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00583A] rounded ${
+                activeView === 'pdf'
+                  ? 'border-[#00583A] dark:border-emerald-400 text-stone-900 dark:text-white font-semibold'
+                  : 'border-transparent text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+              }`}
             >
               {pdfState.generating ? (
                 <>
@@ -498,10 +595,7 @@ export default function App() {
                   <span>{t.buildingPdf}</span>
                 </>
               ) : (
-                <>
-                  <Download className="w-3.5 h-3.5" />
-                  <span>{t.downloadPdf}</span>
-                </>
+                <span>{t.downloadPdf}</span>
               )}
             </button>
           </div>
@@ -520,12 +614,13 @@ export default function App() {
               ['characters', t.navCharacters],
               ['author', t.navAuthor],
               ['settings', t.navSettings],
+              ['pdf', t.downloadPdf],
             ] as [ActiveView, string][]
           ).map(([view, label]) => (
             <button
               key={view}
               type="button"
-              onClick={() => navigateView(view)}
+              onClick={() => (view === 'pdf' ? handleDownloadPdf() : navigateView(view))}
               className={`px-2.5 py-1.5 rounded font-semibold whitespace-nowrap shrink-0 ${
                 activeView === view
                   ? 'bg-[#00583A] text-white'
@@ -595,14 +690,27 @@ export default function App() {
                         >
                           Book 3
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSwitchBook(4)}
+                          className={`px-3.5 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                            activeBook === 4
+                              ? 'bg-[#00583A] text-white shadow-xs'
+                              : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                          }`}
+                        >
+                          Book 4
+                        </button>
                       </div>
 
                       <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400">
-                        {activeBook === 3
-                          ? `Book 3 · Chapters 1–${BOOK3_CHAPTERS.length}`
-                          : activeBook === 2
-                            ? `Book 2 · Chapters 1–${BOOK2_CHAPTERS.length}`
-                            : `${showImages ? 'Illustrated Edition' : 'Text-Only Edition'} · ${storyMode === 'original' ? 'FIRST EDITION' : 'SECOND EDITION'}`}
+                        {activeBook === 4
+                          ? `Book 4 · Chapters 1–${BOOK4_CHAPTERS.length}`
+                          : activeBook === 3
+                            ? `Book 3 · Chapters 1–${BOOK3_CHAPTERS.length}`
+                            : activeBook === 2
+                              ? `Book 2 · Chapters 1–${BOOK2_CHAPTERS.length}`
+                              : `${showImages ? 'Illustrated Edition' : 'Text-Only Edition'} · ${storyMode === 'original' ? 'FIRST EDITION' : 'SECOND EDITION'}`}
                       </p>
                     </div>
 
@@ -610,54 +718,60 @@ export default function App() {
                       <div className="border border-white/80 rounded-[5px] px-5 py-4 sm:px-6 sm:py-5">
                         <div className="flex items-center justify-between gap-2 text-xs font-display font-semibold tracking-[0.14em] uppercase text-white/80 mb-1.5 tabular-nums">
                           <span>
-                            {activeBook === 3
-                              ? 'NEW YEAR’S EVE TO 2027'
-                              : activeBook === 2
-                                ? 'NIGHTBRAMBLE TO CHRISTMAS ON BROADWAY'
-                                : 'ELLERY TO NIGHTBRAMBLE'}
+                            {activeBook === 4
+                              ? 'JOINING MOONSPIRE INTERMEDIATE'
+                              : activeBook === 3
+                                ? 'NEW YEAR’S EVE TO 2027'
+                                : activeBook === 2
+                                  ? 'NIGHTBRAMBLE TO CHRISTMAS ON BROADWAY'
+                                  : 'ELLERY TO NIGHTBRAMBLE'}
                           </span>
                           <span>
-                            {activeBook === 3
-                              ? `BOOK 3 · ${BOOK3_CHAPTERS.length} CHAPTERS`
-                              : activeBook === 2
-                                ? `BOOK 2 · ${BOOK2_CHAPTERS.length} CHAPTERS`
-                                : '20 CHAPTERS'}
+                            {activeBook === 4
+                              ? `BOOK 4 · ${BOOK4_CHAPTERS.length} CHAPTERS`
+                              : activeBook === 3
+                                ? `BOOK 3 · ${BOOK3_CHAPTERS.length} CHAPTERS`
+                                : activeBook === 2
+                                  ? `BOOK 2 · ${BOOK2_CHAPTERS.length} CHAPTERS`
+                                  : '20 CHAPTERS'}
                           </span>
                         </div>
                         <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.08] [text-wrap:balance]">
-                          {activeBook === 3
-                            ? 'Oscar Jones · Book 3'
-                            : activeBook === 2
-                              ? 'Oscar Jones · Book 2'
-                              : 'Oscar Jones'}
+                          Oscar Jones
                         </h1>
                       </div>
                     </div>
 
                     <h2 className="font-display text-xl sm:text-2xl font-semibold text-stone-800 dark:text-stone-200 mb-5 [text-wrap:balance]">
-                      {activeBook === 3
-                        ? 'Moonspire Magic, The Five-Storey Castle & 2027'
-                        : activeBook === 2
-                          ? t.book2Subtitle
-                          : t.book1Subtitle}
+                      {activeBook === 4
+                        ? 'Mufti Day, Chippy Pens & Class 7-8B'
+                        : activeBook === 3
+                          ? 'Moonspire Magic, The Five-Storey Castle & 2027'
+                          : activeBook === 2
+                            ? t.book2Subtitle
+                            : t.book1Subtitle}
                     </h2>
 
                     <p className="font-serif text-base sm:text-lg leading-relaxed text-stone-700 dark:text-stone-300 max-w-prose mb-6">
-                      {activeBook === 3
-                        ? 'All 20 chapters of Book 3! Ring in 2027, meet twelve-year-old wizard Albert McNeil, master the Emerald Broom, learn instant graffiti, the 7.23-second freeze spell, and mini emeralds—explore Albert’s five-storey castle home, chase a cheeky magpie, and bring Albert safely back home by Chapter 18.'
-                        : activeBook === 2
-                          ? t.book2Blurb
-                          : t.book1Blurb}
+                      {activeBook === 4
+                        ? 'All 20 chapters of Book 4! Oscar joins Moonspire Intermediate in mufti (uniforms are gone for good!), visits Albert in his black ST. GERMAIN hoodie, gets all eight school textbooks and cool stationery, writes his enrolment form with a chippy, lands in Class 7-8B, survives grumpy Mr. Stinger, meets awesome Mrs. Hills, plays soccer during Lunch Play, and learns his first wand tricks!'
+                        : activeBook === 3
+                          ? 'All 20 chapters of Book 3! Ring in 2027, meet twelve-year-old wizard Albert McNeil, master the Emerald Broom, learn instant graffiti, the 7.23-second freeze spell, and mini emeralds—explore Albert’s five-storey castle home, chase a cheeky magpie, and bring Albert safely back home by Chapter 18.'
+                          : activeBook === 2
+                            ? t.book2Blurb
+                            : t.book1Blurb}
                     </p>
 
                     <p className="font-serif italic text-sm text-stone-500 dark:text-stone-400 mb-8">
                       {language !== 'en'
                         ? `${langMeta.nativeName} (${langMeta.name})`
-                        : activeBook === 3
-                          ? `Complete ${BOOK3_CHAPTERS.length}-chapter edition of Book 3 with ${showImages ? 'twelve photorealistic story illustrations, ' : 'text-only mode active, '}Read Aloud mode, and instant Book 3 PDF download.`
-                          : activeBook === 2
-                            ? `Complete ${BOOK2_CHAPTERS.length}-chapter edition of Book 2 with ${showImages ? 'six story illustrations, ' : 'text-only mode active, '}British-accent Read Aloud mode, and instant Raleway-titled PDF download.`
-                            : `Complete 20-chapter edition with switchable FIRST EDITION and SECOND EDITION New Zealand English text, ${showImages ? 'eight story illustrations, ' : 'text-only mode active, '}and instant Raleway-titled PDF download.`}
+                        : activeBook === 4
+                          ? `First ${BOOK4_CHAPTERS.length} chapters of Book 4 written in easy, fun everyday words, with ${showImages ? 'five new illustrations, ' : 'text-only mode active, '}Read Aloud mode, and instant Book 4 PDF download.`
+                          : activeBook === 3
+                            ? `Complete ${BOOK3_CHAPTERS.length}-chapter edition of Book 3 with ${showImages ? 'twelve photorealistic story illustrations, ' : 'text-only mode active, '}Read Aloud mode, and instant Book 3 PDF download.`
+                            : activeBook === 2
+                              ? `Complete ${BOOK2_CHAPTERS.length}-chapter edition of Book 2 with ${showImages ? 'six story illustrations, ' : 'text-only mode active, '}British-accent Read Aloud mode, and instant Raleway-titled PDF download.`
+                              : `Complete 20-chapter edition with switchable FIRST EDITION and SECOND EDITION New Zealand English text, ${showImages ? 'eight story illustrations, ' : 'text-only mode active, '}and instant Raleway-titled PDF download.`}
                     </p>
                   </div>
 
@@ -697,11 +811,13 @@ export default function App() {
                 {/* Right Column: Full-Height Frontispiece Plate */}
                 {showImages && (() => {
                   const activeCover =
-                    activeBook === 3
-                      ? BOOK3_COVER_ILLUSTRATION
-                      : activeBook === 2
-                        ? BOOK2_COVER_ILLUSTRATION
-                        : COVER_ILLUSTRATION;
+                    activeBook === 4
+                      ? BOOK4_COVER_ILLUSTRATION
+                      : activeBook === 3
+                        ? BOOK3_COVER_ILLUSTRATION
+                        : activeBook === 2
+                          ? BOOK2_COVER_ILLUSTRATION
+                          : COVER_ILLUSTRATION;
                   return (
                     <div className="lg:col-span-5 flex flex-col">
                       <div className="bg-[#EBE6DF] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg p-3 flex flex-col">
@@ -710,11 +826,13 @@ export default function App() {
                             src={activeCover.src}
                             alt={activeCover.alt}
                             fallbackTitle={
-                              activeBook === 3
-                                ? 'Oscar Jones · Book 3'
-                                : activeBook === 2
-                                  ? 'Oscar Jones · Book 2'
-                                  : 'Oscar Jones'
+                              activeBook === 4
+                                ? 'Oscar Jones · Book 4'
+                                : activeBook === 3
+                                  ? 'Oscar Jones · Book 3'
+                                  : activeBook === 2
+                                    ? 'Oscar Jones · Book 2'
+                                    : 'Oscar Jones'
                             }
                             className="w-full h-full object-cover rounded"
                           />
@@ -744,7 +862,13 @@ export default function App() {
                     Illustrations
                   </p>
                   <p className="font-display text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">
-                    {activeBook === 3 ? '12 Plates' : activeBook === 2 ? '6 Plates' : '8 Plates'}
+                    {activeBook === 4
+                      ? `${BOOK4_CHAPTERS.filter((ch) => Boolean(ch.illustration)).length + 1} Plates`
+                      : activeBook === 3
+                        ? '12 Plates'
+                        : activeBook === 2
+                          ? '6 Plates'
+                          : '8 Plates'}
                   </p>
                 </div>
 
@@ -779,18 +903,22 @@ export default function App() {
               <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
                 <div>
                   <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-2">
-                    {activeBook === 3
-                      ? 'Book 3 · Five-Part Moonspire & Ellery Arc'
-                      : activeBook === 2
-                        ? 'Book 2 · Four-Part Adventure & Christmas Arc'
-                        : 'Four-Part Structure'}
+                    {activeBook === 4
+                      ? 'Book 4 · Five-Part Moonspire Intermediate Arc'
+                      : activeBook === 3
+                        ? 'Book 3 · Five-Part Moonspire & Ellery Arc'
+                        : activeBook === 2
+                          ? 'Book 2 · Four-Part Adventure & Christmas Arc'
+                          : 'Four-Part Structure'}
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                    {activeBook === 3
-                      ? `Explore Book 3 (Chapters 1–${BOOK3_CHAPTERS.length})`
-                      : activeBook === 2
-                        ? `Explore Book 2 (Chapters 1–${BOOK2_CHAPTERS.length})`
-                        : 'Explore the Journey'}
+                    {activeBook === 4
+                      ? `Explore Book 4 (Chapters 1–${BOOK4_CHAPTERS.length})`
+                      : activeBook === 3
+                        ? `Explore Book 3 (Chapters 1–${BOOK3_CHAPTERS.length})`
+                        : activeBook === 2
+                          ? `Explore Book 2 (Chapters 1–${BOOK2_CHAPTERS.length})`
+                          : 'Explore the Journey'}
                   </h2>
                 </div>
                 <div className="flex items-center gap-4 font-display text-xs font-semibold">
@@ -917,16 +1045,29 @@ export default function App() {
                   >
                     Book 3
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchBook(4)}
+                    className={`px-3 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                      activeBook === 4
+                        ? 'bg-[#00583A] text-white shadow-xs'
+                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                    }`}
+                  >
+                    Book 4
+                  </button>
                 </div>
               </div>
 
               <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                  {activeBook === 3
-                    ? `Book 3 · ${t.bookDirectory}`
-                    : activeBook === 2
-                      ? `Book 2 · ${t.bookDirectory}`
-                      : t.bookDirectory}
+                  {activeBook === 4
+                    ? `Book 4 · ${t.bookDirectory}`
+                    : activeBook === 3
+                      ? `Book 3 · ${t.bookDirectory}`
+                      : activeBook === 2
+                        ? `Book 2 · ${t.bookDirectory}`
+                        : t.bookDirectory}
                 </h2>
 
                 {/* Interactive Part Filter Tabs */}
@@ -1086,14 +1227,11 @@ export default function App() {
 
         {activeView === 'settings' && (
           <SettingsView
-            isUnlocked={settingsUnlocked}
             language={language}
             showImages={showImages}
             storyMode={storyMode}
             paperTheme={paperTheme}
             fontScale={fontScale}
-            onUnlock={() => setSettingsUnlocked(true)}
-            onLock={() => setSettingsUnlocked(false)}
             onChangeLanguage={setLanguage}
             onChangeShowImages={setShowImages}
             onChangeStoryMode={setStoryMode}
@@ -1102,6 +1240,29 @@ export default function App() {
             onResetDefaults={resetToDefaults}
             onOpenReader={() => navigateView('reader')}
             onOpenRouteMap={() => navigateView('map')}
+          />
+        )}
+
+        {activeView === 'pdf' && (
+          <PdfExportView
+            pdfBook={pdfBook}
+            pdfFont={pdfFont}
+            pdfSizePreset={pdfSizePreset}
+            pdfCustomSize={pdfCustomSize}
+            pdfPagesPerSheet={pdfPagesPerSheet}
+            resolvedSizePx={resolvePdfSizePx()}
+            showImages={showImages}
+            storyMode={storyMode}
+            pdfState={pdfState}
+            onChangeBook={setPdfBook}
+            onChangeFont={setPdfFont}
+            onChangeSizePreset={setPdfSizePreset}
+            onChangeCustomSize={setPdfCustomSize}
+            onChangePagesPerSheet={setPdfPagesPerSheet}
+            onDownload={() => startPdfOutput(pdfBook, 'download')}
+            onPrint={() => startPdfOutput(pdfBook, 'print')}
+            onOpenSettings={() => navigateView('settings')}
+            onOpenReader={() => navigateView('reader')}
           />
         )}
       </main>
@@ -1167,115 +1328,6 @@ export default function App() {
           </div>
         </div>
       </footer>
-
-      {/* Choose Book 1, Book 2, or Book 3 PDF Modal */}
-      {showPdfChooser && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="pdf-chooser-title"
-          onClick={() => setShowPdfChooser(false)}
-        >
-          <div
-            className="w-full max-w-lg bg-[#FBF9F5] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl shadow-2xl overflow-hidden"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="px-6 py-5 border-b border-stone-200 dark:border-stone-800 flex items-start justify-between gap-4">
-              <div>
-                <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-1">
-                  Download PDF
-                </p>
-                <h2
-                  id="pdf-chooser-title"
-                  className="font-display text-xl font-bold tracking-tight text-stone-900 dark:text-stone-100"
-                >
-                  Choose a book to download
-                </h2>
-                <p className="font-serif text-sm text-stone-600 dark:text-stone-400 mt-1">
-                  Select Book 1, Book 2, or Book 3 to export as a full-cover illustrated PDF.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowPdfChooser(false)}
-                aria-label="Close PDF book selector"
-                className="p-1.5 rounded-md text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-6 space-y-3">
-              {(
-                [
-                  {
-                    book: 1 as BookNumber,
-                    title: 'Book 1',
-                    subtitle: `Ellery to Nightbramble · Chapters 1–${CHAPTERS.length} (${storyMode === 'original' ? 'FIRST EDITION' : 'SECOND EDITION'})`,
-                  },
-                  {
-                    book: 2 as BookNumber,
-                    title: 'Book 2',
-                    subtitle: `Nightbramble to Christmas on Broadway · Chapters 1–${BOOK2_CHAPTERS.length}`,
-                  },
-                  {
-                    book: 3 as BookNumber,
-                    title: 'Book 3',
-                    subtitle: `Moonspire Magic, The Five-Storey Castle & 2027 · Chapters 1–${BOOK3_CHAPTERS.length}`,
-                  },
-                ]
-              ).map(({ book, title, subtitle }) => {
-                const isCurrent = activeBook === book;
-                return (
-                  <button
-                    key={book}
-                    type="button"
-                    onClick={() => startDownloadPdf(book)}
-                    className={`w-full text-left px-4 py-3.5 rounded-lg border transition-colors flex items-center justify-between gap-4 group ${
-                      isCurrent
-                        ? 'border-[#00583A] bg-[#00583A]/5 dark:border-emerald-500 dark:bg-emerald-950/30'
-                        : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950/40 hover:border-[#00583A] dark:hover:border-emerald-500'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-display text-base font-bold text-stone-900 dark:text-stone-100">
-                          {title}
-                        </span>
-                        {isCurrent && (
-                          <span className="font-display text-[11px] font-semibold uppercase tracking-[0.12em] text-[#00583A] dark:text-emerald-400">
-                            Currently Reading
-                          </span>
-                        )}
-                      </div>
-                      <p className="font-serif text-xs sm:text-sm text-stone-600 dark:text-stone-400 mt-0.5">
-                        {subtitle}
-                      </p>
-                    </div>
-                    <span className="shrink-0 w-9 h-9 rounded-md bg-[#00583A] text-white inline-flex items-center justify-center group-hover:bg-[#00442D] transition-colors">
-                      <Download className="w-4 h-4" />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="px-6 py-3.5 bg-stone-100/80 dark:bg-stone-950/50 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between gap-3">
-              <span className="font-display text-xs text-stone-500 dark:text-stone-400">
-                {showImages ? 'Cover & illustrations included' : 'Text-only PDF mode'}
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowPdfChooser(false)}
-                className="px-3.5 py-1.5 rounded-md font-display text-xs font-semibold text-stone-700 dark:text-stone-300 hover:bg-stone-200/70 dark:hover:bg-stone-800 transition-colors"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

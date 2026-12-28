@@ -1,4 +1,3 @@
-import { useState, type FormEvent } from 'react';
 import {
   Image as ImageIcon,
   FileText,
@@ -7,9 +6,6 @@ import {
   Sun,
   Moon,
   Map as MapIcon,
-  Lock,
-  Eye,
-  EyeOff,
   Globe,
   Check,
 } from 'lucide-react';
@@ -21,17 +17,12 @@ import {
 } from '../data/languages';
 import type { FontScale, PaperTheme } from './BookReader';
 
-const SETTINGS_PASSWORD = '255555';
-
 interface SettingsViewProps {
-  isUnlocked: boolean;
   language: LanguageCode;
   showImages: boolean;
   storyMode: StoryMode;
   paperTheme: PaperTheme;
   fontScale: FontScale;
-  onUnlock: () => void;
-  onLock: () => void;
   onChangeLanguage: (lang: LanguageCode) => void;
   onChangeShowImages: (show: boolean) => void;
   onChangeStoryMode: (mode: StoryMode) => void;
@@ -43,14 +34,11 @@ interface SettingsViewProps {
 }
 
 export function SettingsView({
-  isUnlocked,
   language,
   showImages,
   storyMode,
   paperTheme,
   fontScale,
-  onUnlock,
-  onLock,
   onChangeLanguage,
   onChangeShowImages,
   onChangeStoryMode,
@@ -60,9 +48,6 @@ export function SettingsView({
   onOpenReader,
   onOpenRouteMap,
 }: SettingsViewProps) {
-  const [passwordInput, setPasswordInput] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const isDefault = showImages === true && storyMode === 'original' && language === 'en';
   const t = getUiStrings(language);
 
@@ -123,107 +108,6 @@ export function SettingsView({
     </div>
   );
 
-  const handleUnlockSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (passwordInput.trim() === SETTINGS_PASSWORD) {
-      setErrorMsg(null);
-      setPasswordInput('');
-      onUnlock();
-    } else {
-      setErrorMsg('Incorrect password. Please try again.');
-    }
-  };
-
-  if (!isUnlocked) {
-    return (
-      <section className="max-w-4xl mx-auto px-4 sm:px-8 py-12 space-y-8">
-        <div className="border-b border-stone-200 dark:border-stone-800 pb-6">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-2">
-            {t.languageEyebrow}
-          </p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
-            {t.navSettings}
-          </h2>
-        </div>
-
-        {languageCard}
-
-        <div className="max-w-md bg-white dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 rounded-lg p-7 sm:p-8 shadow-xs">
-          <div className="flex items-center gap-2 text-[#00583A] dark:text-emerald-400 mb-3">
-            <Lock className="w-4 h-4 shrink-0" />
-            <span className="font-display text-xs font-semibold uppercase tracking-[0.16em]">
-              Protected Preferences
-            </span>
-          </div>
-
-          <h3 className="font-display text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100 mb-2">
-            {t.settingsLocked}
-          </h3>
-          <p className="font-serif text-sm leading-relaxed text-stone-600 dark:text-stone-400 mb-6">
-            {t.settingsLockedDesc}
-          </p>
-
-          <form onSubmit={handleUnlockSubmit} className="space-y-4">
-            <div>
-              <label
-                htmlFor="settings-password"
-                className="block font-display text-xs font-semibold uppercase tracking-wider text-stone-600 dark:text-stone-300 mb-1.5"
-              >
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  id="settings-password"
-                  type={showPassword ? 'text' : 'password'}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  value={passwordInput}
-                  onChange={(e) => {
-                    setPasswordInput(e.target.value);
-                    if (errorMsg) setErrorMsg(null);
-                  }}
-                  placeholder="Enter password"
-                  className="w-full rounded-md border border-stone-300 dark:border-stone-700 bg-[#FBF9F5] dark:bg-stone-950 px-3.5 py-2.5 pr-10 font-display text-sm text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00583A]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 transition-colors"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              {errorMsg && (
-                <p role="alert" className="mt-2 font-display text-xs font-semibold text-red-600 dark:text-red-400">
-                  {errorMsg}
-                </p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              className="w-full px-5 py-2.5 rounded-md bg-[#00583A] hover:bg-[#00442D] text-white font-display text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              {t.unlockSettings}
-            </button>
-          </form>
-
-          <div className="mt-6 pt-5 border-t border-stone-200 dark:border-stone-800 text-center">
-            <button
-              type="button"
-              onClick={onOpenReader}
-              className="font-display text-xs font-semibold text-stone-600 dark:text-stone-400 hover:text-[#00583A] dark:hover:text-emerald-400 transition-colors"
-            >
-              {t.returnToReader}
-            </button>
-          </div>
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section className="max-w-4xl mx-auto px-4 sm:px-8 py-12">
       <div className="border-b border-stone-200 dark:border-stone-800 pb-8 mb-10">
@@ -235,14 +119,6 @@ export function SettingsView({
             Book Settings
           </h2>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <button
-              type="button"
-              onClick={onLock}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-stone-300 dark:border-stone-700 hover:border-stone-500 font-display text-xs font-semibold text-stone-700 dark:text-stone-300 transition-colors whitespace-nowrap shrink-0"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              Lock Settings
-            </button>
             <button
               type="button"
               onClick={onResetDefaults}

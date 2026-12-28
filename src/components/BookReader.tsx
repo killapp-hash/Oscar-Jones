@@ -35,7 +35,7 @@ export type PaperTheme = 'archival' | 'sepia' | 'night';
 export type FontScale = 'sm' | 'md' | 'lg';
 
 interface BookReaderProps {
-  bookNumber: 1 | 2 | 3;
+  bookNumber: 1 | 2 | 3 | 4;
   chapters: Chapter[];
   chapter: Chapter;
   readChapters: number[];
@@ -44,7 +44,7 @@ interface BookReaderProps {
   storyMode: StoryMode;
   showImages: boolean;
   language: LanguageCode;
-  onChangeBook: (book: 1 | 2 | 3) => void;
+  onChangeBook: (book: 1 | 2 | 3 | 4) => void;
   onChangePaperTheme: (theme: PaperTheme) => void;
   onChangeFontScale: (scale: FontScale) => void;
   onSelectChapter: (chapterNum: number) => void;
@@ -491,7 +491,7 @@ export function BookReader({
               role="group"
               aria-label="Select book"
             >
-              {([1, 2, 3] as const).map((num) => (
+              {([1, 2, 3, 4] as const).map((num) => (
                 <button
                   key={num}
                   type="button"

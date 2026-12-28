@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BookOpen } from 'lucide-react';
 import { ResilientImage } from './ResilientImage';
 
-type BookNumber = 1 | 2 | 3;
+type BookNumber = 1 | 2 | 3 | 4;
 
 interface CharactersViewProps {
   showImages: boolean;
@@ -28,7 +28,7 @@ const CHARACTERS: CharacterEntry[] = [
     initials: 'OJ',
     role: 'Age 11 · Main Explorer',
     home: 'Ellery, New Zealand',
-    books: [1, 2, 3],
+    books: [1, 2, 3, 4],
     description:
       'Blonde-haired, curious, and always ready for a trip through a hidden doorway. Oscar wears ordinary clothes—a dark blue Oxford shirt and black shorts—loves road trips and pizza, and keeps the secret of the Blue Portal safe.',
     highlights: 'Emerald Broom · Rusty patterned wand · Route 1 copper mini bus',
@@ -39,11 +39,11 @@ const CHARACTERS: CharacterEntry[] = [
   {
     name: 'Albert McNeil',
     initials: 'AM',
-    role: 'Age 12 · Year 7 Wizard',
+    role: 'Age 12 · Year 7/8 Wizard',
     home: 'Moonspire Region (Five-Storey Castle)',
-    books: [3],
+    books: [3, 4],
     description:
-      'A friendly young wizard who just finished Year 7 at Moonspire Intermediate, wearing his white suit, black jacket, and blue-and-green tie. He built the secret Blue Portal under Ander’s Books and lives in a castle-looking five-storey stone home measuring 42.145 sqm on every floor.',
+      'A friendly young wizard at Moonspire Intermediate who wears his black ST. GERMAIN hoodie every day now that the principal got rid of school uniforms permanently because kids complained they were uncomfortable. He built the secret Blue Portal under Ander’s Books and lives in a castle-looking five-storey stone home measuring 42.145 sqm on every floor.',
     highlights: 'Knows Skipikii!, Spray-Scrawl!, Stop-Point! (7.23s), and Green-Drop!',
     portrait: '/src/assets/images/albert_castle_broom_higher_smaller_1798338989250.jpg',
     portraitAlt: 'Albert McNeil wearing a dark ST. GERMAIN hoodie flying high on his wooden broomstick beside his five-storey stone castle home.',
@@ -54,7 +54,7 @@ const CHARACTERS: CharacterEntry[] = [
     initials: 'DJ',
     role: 'Age 8 · Oscar’s Little Brother',
     home: 'Ellery, New Zealand',
-    books: [1, 2, 3],
+    books: [1, 2, 3, 4],
     description:
       'Boundless energy, giant grins, and always asking Oscar for pocket money at Ander’s Books. Danny loves burgers and chips from Terracoat and BurgerFuel, collects toy buses, and treasures his glowing green 2027 lucky stone.',
     highlights: 'Reindeer-kid fan of the Broadway fire show · Lego bus collector',
@@ -65,7 +65,7 @@ const CHARACTERS: CharacterEntry[] = [
     initials: 'MJ',
     role: 'Dad · Chef & Restaurant Owner',
     home: 'Ellery, New Zealand',
-    books: [1, 2, 3],
+    books: [1, 2, 3, 4],
     description:
       'Tall and broad with a big moustache and deep voice, Mr Jones owns Terracoat restaurant and loves oven-fired pizza so much the family home has three pizza ovens. He buys heaps of books even if he doesn’t finish most of them.',
     highlights: 'Terracoat owner · Fast pizza eater · Weekend walk leader',
@@ -76,7 +76,7 @@ const CHARACTERS: CharacterEntry[] = [
     initials: 'SJ',
     role: 'Mum · Artist & Reader',
     home: 'Ellery, New Zealand',
-    books: [1, 2, 3],
+    books: [1, 2, 3, 4],
     description:
       'Tall, calm, and sharp-eyed, Mrs Jones is an artist who actually reads every book she buys, listens to pop songs, helps at Terracoat, and gently keeps Mr Jones from booking the wrong hotel or eating too much junk food.',
     highlights: 'Painter · Book lover · Family trip planner',
@@ -87,7 +87,7 @@ const CHARACTERS: CharacterEntry[] = [
     initials: 'MA',
     role: 'Owner · Ander’s Books',
     home: 'Broadway, Ellery',
-    books: [1, 2, 3],
+    books: [1, 2, 3, 4],
     description:
       'The quiet, spectacled owner of Ellery’s narrow two-storey castle-shaped bookshop. Above ground it smells of crisp paperbacks and stationery; down its hidden cellar stairs glows the secret sapphire-blue portal to Moonspire.',
     highlights: 'Two-storey castle bookshop · Gateway to the Blue Portal',
@@ -161,6 +161,54 @@ const CHARACTERS: CharacterEntry[] = [
     highlights: 'Outsmarted by Skipikii! and a circle with a number two',
     firstAppearance: { book: 3, chapter: 13, label: 'Book 3 · Ch. 13' },
   },
+  {
+    name: 'Mr. Stinger',
+    initials: 'MS',
+    role: 'Teacher · Maths & English',
+    home: 'Moonspire Intermediate · Class 7-8B',
+    books: [4],
+    description:
+      'A grumpy, strict teacher in a dark grey tweed jacket and round glasses who tries to ban all normal stationery and make Class 7-8B use chippys and wands instead—even though he only teaches Maths and English!',
+    highlights: 'Strict homeroom teacher · Takes gel pens and highlighters',
+    portrait: '/src/assets/images/book4_mr_stinger_pe_1798442691489.jpg',
+    portraitAlt: 'Grumpy teacher Mr. Stinger collecting colourful stationery into a crate while laying out chippys in front of the Class 7-8B timetable.',
+    firstAppearance: { book: 4, chapter: 7, label: 'Book 4 · Ch. 7' },
+  },
+  {
+    name: 'Mrs. Hills',
+    initials: 'MH',
+    role: 'Teacher · All Magic Subjects',
+    home: 'Moonspire Intermediate · Class 7-8B',
+    books: [4],
+    description:
+      'A kind, cheerful teacher in an olive knit cardigan who teaches Broom Care, Room Spells, Quick Fixes, Yard Rules, Potions, PE, and The Ultimate Wand Guide. She saves Day 1 by handing everyone’s stationery right back.',
+    highlights: 'Returns confiscated pencil cases · Makes magic fun and easy',
+    portrait: '/src/assets/images/book4_mrs_hills_return_1798435895533.jpg',
+    portraitAlt: 'Smiling teacher Mrs. Hills handing colourful pencil cases and gel pens back to Oscar and Albert in their castle classroom.',
+    firstAppearance: { book: 4, chapter: 10, label: 'Book 4 · Ch. 10' },
+  },
+  {
+    name: 'Maya',
+    initials: 'MY',
+    role: 'Classmate · Class 7-8B',
+    home: 'Moonspire Intermediate',
+    books: [4],
+    description:
+      'A friendly Class 7-8B classmate who wears a yellow hoodie, laughs about her tricky teacup in Quick Fixes, sits with Oscar and Albert at Lunchtime, and joins in the sunny Lunch Play soccer match.',
+    highlights: 'Yellow hoodie · Lunch Play defender · Friendly classmate',
+    firstAppearance: { book: 4, chapter: 15, label: 'Book 4 · Ch. 15' },
+  },
+  {
+    name: 'Leo',
+    initials: 'LE',
+    role: 'Classmate · Class 7-8B',
+    home: 'Moonspire Intermediate',
+    books: [4],
+    description:
+      'A curly-haired classmate in Class 7-8B who brings massive ham rolls to Lunchtime, cheers Albert’s goals during Lunch Play, and becomes one of Oscar’s first new friends at Moonspire Intermediate.',
+    highlights: 'Curly hair · Massive ham rolls · Loudest goal cheerer',
+    firstAppearance: { book: 4, chapter: 15, label: 'Book 4 · Ch. 15' },
+  },
 ];
 
 type FilterTab = 'all' | BookNumber;
@@ -176,18 +224,18 @@ export function CharactersView({ showImages, onSelectChapter }: CharactersViewPr
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-stone-200 dark:border-stone-800 pb-8 mb-10">
         <div>
           <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-3">
-            Who’s Who · Books 1–3
+            Who’s Who · Books 1–4
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
             Characters
           </h2>
           <p className="font-serif text-base text-stone-600 dark:text-stone-400 mt-2 max-w-xl">
-            Meet the family, wizards, Nightbramble police officers, and familiar faces across Ellery, Nightbramble, and the Moonspire region.
+            Meet the family, wizards, teachers, classmates, Nightbramble police officers, and familiar faces across Ellery, Nightbramble, and Moonspire.
           </p>
         </div>
 
         <div
-          className="inline-flex items-center p-1 bg-stone-200/75 dark:bg-stone-800 rounded-lg self-start"
+          className="inline-flex items-center p-1 bg-stone-200/75 dark:bg-stone-800 rounded-lg self-start flex-wrap"
           role="tablist"
           aria-label="Filter characters by book"
         >
@@ -197,6 +245,7 @@ export function CharactersView({ showImages, onSelectChapter }: CharactersViewPr
               [1, 'Book 1'],
               [2, 'Book 2'],
               [3, 'Book 3'],
+              [4, 'Book 4'],
             ] as [FilterTab, string][]
           ).map(([val, label]) => (
             <button
