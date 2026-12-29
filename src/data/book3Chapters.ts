@@ -135,8 +135,8 @@ export const BOOK3_CHAPTERS: Chapter[] = [
     readingTimeMinutes: 3,
     pullQuote: '“Goal Number One for 2027,” Oscar wrote neatly. “Keep my eyes wide open—because magic always shows up when you least expect it.”',
     illustration: {
-      src: '/src/assets/images/bk3_ch4_goals_huffer_v2_1798485534825.jpg',
-      alt: 'The Jones family—with Mrs Jones in a brown Huffer t-shirt and jeans—gathered around a bright sunny kitchen table with pancakes, strawberries, maple syrup, and gel pens planning their 2027 New Year goals.',
+      src: '/src/assets/images/bk3_goals_mrsj_tied_1798528144392.jpg',
+      alt: 'The Jones family—with Mrs Jones in a brown Huffer t-shirt, jeans, and neatly tied-back blonde hair—gathered around a bright sunny kitchen table with pancakes, strawberries, maple syrup, and gel pens planning their 2027 New Year goals.',
       caption: 'Fig. 3 — Over golden pancakes on the first sunny morning of 2027, Mr Jones, Mrs Jones, Danny, and Oscar write down their New Year’s goals.',
       figureNumber: 'Fig. 3',
       aspect: '16:9',

@@ -16,6 +16,7 @@ import {
 import { BOOK2_CHAPTERS, BOOK2_COVER_ILLUSTRATION } from '../data/book2Chapters';
 import { BOOK3_CHAPTERS, BOOK3_COVER_ILLUSTRATION } from '../data/book3Chapters';
 import { BOOK4_CHAPTERS, BOOK4_COVER_ILLUSTRATION } from '../data/book4Chapters';
+import { BOOK5_CHAPTERS, BOOK5_COVER_ILLUSTRATION } from '../data/book5Chapters';
 import {
   PDF_FONT_OPTIONS,
   PDF_SIZE_PRESETS,
@@ -24,7 +25,7 @@ import {
   type PdfSizePreset,
 } from '../utils/pdfGenerator';
 
-export type PdfBookNumber = 1 | 2 | 3 | 4;
+export type PdfBookNumber = 1 | 2 | 3 | 4 | 5;
 type PreviewTab = 'cover' | 'contents' | 'chapter';
 
 interface PdfExportViewProps {
@@ -72,6 +73,10 @@ const BOOK_META: Record<
     subtitle: 'Joining Moonspire Intermediate & The First Day of School',
     editionSuffix: 'Book 4 · Aaron L.',
   },
+  5: {
+    subtitle: 'The Secret Room, Pipe Escape & A New Principal',
+    editionSuffix: 'Book 5 · Aaron L.',
+  },
 };
 
 export function PdfExportView({
@@ -100,24 +105,28 @@ export function PdfExportView({
 
   const bookChapters = useMemo(
     () =>
-      pdfBook === 4
-        ? BOOK4_CHAPTERS
-        : pdfBook === 3
-          ? BOOK3_CHAPTERS
-          : pdfBook === 2
-            ? BOOK2_CHAPTERS
-            : CHAPTERS,
+      pdfBook === 5
+        ? BOOK5_CHAPTERS
+        : pdfBook === 4
+          ? BOOK4_CHAPTERS
+          : pdfBook === 3
+            ? BOOK3_CHAPTERS
+            : pdfBook === 2
+              ? BOOK2_CHAPTERS
+              : CHAPTERS,
     [pdfBook],
   );
 
   const coverSrc =
-    pdfBook === 4
-      ? BOOK4_COVER_ILLUSTRATION.src
-      : pdfBook === 3
-        ? BOOK3_COVER_ILLUSTRATION.src
-        : pdfBook === 2
-          ? BOOK2_COVER_ILLUSTRATION.src
-          : COVER_ILLUSTRATION.src;
+    pdfBook === 5
+      ? BOOK5_COVER_ILLUSTRATION.src
+      : pdfBook === 4
+        ? BOOK4_COVER_ILLUSTRATION.src
+        : pdfBook === 3
+          ? BOOK3_COVER_ILLUSTRATION.src
+          : pdfBook === 2
+            ? BOOK2_COVER_ILLUSTRATION.src
+            : COVER_ILLUSTRATION.src;
 
   const editionLabel =
     pdfBook === 1
@@ -526,6 +535,11 @@ export function PdfExportView({
                     title: 'Book 4',
                     meta: `Chapters 1–${BOOK4_CHAPTERS.length}`,
                   },
+                  {
+                    book: 5 as PdfBookNumber,
+                    title: 'Book 5',
+                    meta: `Chapters 1–${BOOK5_CHAPTERS.length}`,
+                  },
                 ]
               ).map(({ book, title, meta }) => {
                 const selected = pdfBook === book;
@@ -535,6 +549,8 @@ export function PdfExportView({
                     type="button"
                     onClick={() => onChangeBook(book)}
                     className={`text-left px-3.5 py-2.5 rounded-lg border transition-colors ${
+                      book === 5 ? 'col-span-2' : ''
+                    } ${
                       selected
                         ? 'border-[#00583A] bg-[#00583A]/10 dark:border-emerald-500 dark:bg-emerald-950/40'
                         : 'border-stone-200 dark:border-stone-800 bg-[#FBF9F5] dark:bg-stone-950/40 hover:border-[#00583A]/60 dark:hover:border-emerald-600'

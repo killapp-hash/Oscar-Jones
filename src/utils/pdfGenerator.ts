@@ -3,6 +3,7 @@ import { CHAPTERS, COVER_ILLUSTRATION, getChapterParagraphs, type StoryMode } fr
 import { BOOK2_CHAPTERS, BOOK2_COVER_ILLUSTRATION } from '../data/book2Chapters';
 import { BOOK3_CHAPTERS, BOOK3_COVER_ILLUSTRATION } from '../data/book3Chapters';
 import { BOOK4_CHAPTERS, BOOK4_COVER_ILLUSTRATION } from '../data/book4Chapters';
+import { BOOK5_CHAPTERS, BOOK5_COVER_ILLUSTRATION } from '../data/book5Chapters';
 
 export type PdfFontId =
   | 'default'
@@ -140,23 +141,31 @@ function wrapCanvasText(
   text: string,
   maxWidth: number,
 ): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [''];
+  const sections = text.split('\n');
   const lines: string[] = [];
-  let currentLine = words[0];
 
-  for (let i = 1; i < words.length; i += 1) {
-    const word = words[i];
-    const candidate = `${currentLine} ${word}`;
-    if (ctx.measureText(candidate).width <= maxWidth) {
-      currentLine = candidate;
-    } else {
-      lines.push(currentLine);
-      currentLine = word;
+  for (const section of sections) {
+    const words = section.split(/\s+/).filter(Boolean);
+    if (words.length === 0) {
+      lines.push('');
+      continue;
     }
+    let currentLine = words[0];
+
+    for (let i = 1; i < words.length; i += 1) {
+      const word = words[i];
+      const candidate = `${currentLine} ${word}`;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        currentLine = candidate;
+      } else {
+        lines.push(currentLine);
+        currentLine = word;
+      }
+    }
+    lines.push(currentLine);
   }
-  lines.push(currentLine);
-  return lines;
+
+  return lines.length > 0 ? lines : [''];
 }
 
 async function ensurePdfFontsLoaded(fontOption: PdfFontOption): Promise<void> {
@@ -177,9 +186,10 @@ async function ensurePdfFontsLoaded(fontOption: PdfFontOption): Promise<void> {
 
 async function renderFullPageCoverOverlay(
   coverSrc: string,
-  bookNumber: 1 | 2 | 3 | 4,
+  bookNumber: 1 | 2 | 3 | 4 | 5,
   editionLabel: string,
   fontOption: PdfFontOption,
+  chapterCount: number,
 ): Promise<string | null> {
   return new Promise((resolve) => {
     const img = new Image();
@@ -229,14 +239,7 @@ async function renderFullPageCoverOverlay(
         // Eyebrow label
         ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
         ctx.font = buildFont(fontOption, 24, { weight: 600, role: 'display' });
-        const eyebrow =
-          bookNumber === 4
-            ? 'BOOK 4  ·  CHAPTERS 1–20'
-            : bookNumber === 3
-              ? 'BOOK 3  ·  CHAPTERS 1–20'
-              : bookNumber === 2
-                ? 'BOOK 2  ·  CHAPTERS 1–20'
-                : 'BOOK 1  ·  CHAPTERS 1–20';
+        const eyebrow = `BOOK ${bookNumber}  ·  CHAPTERS 1–${chapterCount}`;
         ctx.fillText(eyebrow, w / 2, 118);
 
         // Main Title in front of the photo
@@ -261,13 +264,15 @@ async function renderFullPageCoverOverlay(
         ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
         ctx.font = buildFont(fontOption, 28, { weight: 500, role: 'display' });
         const subtitle =
-          bookNumber === 4
-            ? 'Joining Moonspire Intermediate & The First Day of School'
-            : bookNumber === 3
-              ? 'Moonspire Magic, The Five-Storey Castle & Home Before Dark'
-              : bookNumber === 2
-                ? 'The Spiky Forest Rescue & An Ellery Broadway Christmas'
-                : 'From Ellery & Auckland to Moonspire, Copperville & Nightbramble';
+          bookNumber === 5
+            ? 'The Secret Room, Pipe Escape & A New Principal'
+            : bookNumber === 4
+              ? 'Joining Moonspire Intermediate & The First Day of School'
+              : bookNumber === 3
+                ? 'Moonspire Magic, The Five-Storey Castle & Home Before Dark'
+                : bookNumber === 2
+                  ? 'The Spiky Forest Rescue & An Ellery Broadway Christmas'
+                  : 'From Ellery & Auckland to Moonspire, Copperville & Nightbramble';
         ctx.fillText(subtitle, w / 2, 294);
 
         // Bottom edition line
@@ -288,7 +293,7 @@ async function renderFullPageCoverOverlay(
 export interface PdfOptions {
   showImages?: boolean;
   storyMode?: StoryMode;
-  bookNumber?: 1 | 2 | 3 | 4;
+  bookNumber?: 1 | 2 | 3 | 4 | 5;
   fontId?: PdfFontId;
   fontSizePx?: number;
   pagesPerSheet?: 1 | 2;
@@ -301,7 +306,7 @@ export async function generateBookPdf(
 ): Promise<void> {
   const showImages = options.showImages ?? true;
   const storyMode: StoryMode = options.storyMode ?? 'original';
-  const bookNumber: 1 | 2 | 3 | 4 = options.bookNumber ?? 1;
+  const bookNumber: 1 | 2 | 3 | 4 | 5 = options.bookNumber ?? 1;
   const fontOption = getPdfFontOption(options.fontId);
   const rawSize = Number(options.fontSizePx);
   const bodySizePx = Number.isFinite(rawSize) ? Math.min(32, Math.max(9, rawSize)) : 15;
@@ -309,22 +314,26 @@ export async function generateBookPdf(
   const outputMode = options.mode ?? 'download';
 
   const bookChapters =
-    bookNumber === 4
-      ? BOOK4_CHAPTERS
-      : bookNumber === 3
-        ? BOOK3_CHAPTERS
-        : bookNumber === 2
-          ? BOOK2_CHAPTERS
-          : CHAPTERS;
+    bookNumber === 5
+      ? BOOK5_CHAPTERS
+      : bookNumber === 4
+        ? BOOK4_CHAPTERS
+        : bookNumber === 3
+          ? BOOK3_CHAPTERS
+          : bookNumber === 2
+            ? BOOK2_CHAPTERS
+            : CHAPTERS;
   const hasBookImages = showImages;
   const coverImageSrc =
-    bookNumber === 4
-      ? BOOK4_COVER_ILLUSTRATION.src
-      : bookNumber === 3
-        ? BOOK3_COVER_ILLUSTRATION.src
-        : bookNumber === 2
-          ? BOOK2_COVER_ILLUSTRATION.src
-          : COVER_ILLUSTRATION.src;
+    bookNumber === 5
+      ? BOOK5_COVER_ILLUSTRATION.src
+      : bookNumber === 4
+        ? BOOK4_COVER_ILLUSTRATION.src
+        : bookNumber === 3
+          ? BOOK3_COVER_ILLUSTRATION.src
+          : bookNumber === 2
+            ? BOOK2_COVER_ILLUSTRATION.src
+            : COVER_ILLUSTRATION.src;
 
   await ensurePdfFontsLoaded(fontOption);
 
@@ -416,15 +425,17 @@ export async function generateBookPdf(
   }
 
   const editionLabel =
-    bookNumber === 4
-      ? 'Book 4 · Aaron L.'
-      : bookNumber === 3
-        ? 'Book 3 · Aaron L.'
-        : bookNumber === 2
-          ? 'Book 2 · Aaron L.'
-          : storyMode === 'original'
-            ? 'FIRST EDITION · Aaron L.'
-            : 'Aaron L.';
+    bookNumber === 5
+      ? 'Book 5 · Aaron L.'
+      : bookNumber === 4
+        ? 'Book 4 · Aaron L.'
+        : bookNumber === 3
+          ? 'Book 3 · Aaron L.'
+          : bookNumber === 2
+            ? 'Book 2 · Aaron L.'
+            : storyMode === 'original'
+              ? 'FIRST EDITION · Aaron L.'
+              : 'Aaron L.';
 
   // Page 1: Full-Bleed Cover Photo with Title in Front (or clean ink page if text-only)
   let renderedFullCover = false;
@@ -434,6 +445,7 @@ export async function generateBookPdf(
       bookNumber,
       editionLabel,
       fontOption,
+      bookChapters.length,
     );
     if (fullCoverDataUrl) {
       appendLogicalPageDataUrl(fullCoverDataUrl);
@@ -446,7 +458,7 @@ export async function generateBookPdf(
     ctx.textAlign = 'center';
     ctx.fillStyle = '#78716C';
     ctx.font = buildFont(fontOption, 24, { weight: 600, role: 'display' });
-    ctx.fillText(`BOOK ${bookNumber}  ·  CHAPTERS 1–20`, canvasW / 2, 650);
+    ctx.fillText(`BOOK ${bookNumber}  ·  CHAPTERS 1–${bookChapters.length}`, canvasW / 2, 650);
     ctx.fillStyle = '#1C1917';
     ctx.font = buildFont(fontOption, 72, { weight: 800, role: 'display' });
     ctx.fillText('OSCAR JONES', canvasW / 2, 728);
@@ -512,13 +524,15 @@ export async function generateBookPdf(
     ctx.font = buildFont(fontOption, 17, { italic: true });
     ctx.textAlign = 'left';
     ctx.fillText(
-      bookNumber === 4
-        ? 'Oscar Jones · Book 4'
-        : bookNumber === 3
-          ? 'Oscar Jones · Book 3'
-          : bookNumber === 2
-            ? 'Oscar Jones · Book 2'
-            : 'Oscar Jones',
+      bookNumber === 5
+        ? 'Oscar Jones · Book 5'
+        : bookNumber === 4
+          ? 'Oscar Jones · Book 4'
+          : bookNumber === 3
+            ? 'Oscar Jones · Book 3'
+            : bookNumber === 2
+              ? 'Oscar Jones · Book 2'
+              : 'Oscar Jones',
       marginX,
       68,
     );
@@ -636,13 +650,15 @@ export async function generateBookPdf(
   }
 
   const baseFilename =
-    bookNumber === 4
-      ? 'Oscar-Jones-Book-4-Chapters-1-20'
-      : bookNumber === 3
-        ? 'Oscar-Jones-Book-3-Chapters-1-20'
-        : bookNumber === 2
-          ? 'Oscar-Jones-Book-2-Chapters-1-20'
-          : 'Oscar-Jones-Chapters-1-20';
+    bookNumber === 5
+      ? `Oscar-Jones-Book-5-Chapters-1-${BOOK5_CHAPTERS.length}`
+      : bookNumber === 4
+        ? 'Oscar-Jones-Book-4-Chapters-1-20'
+        : bookNumber === 3
+          ? 'Oscar-Jones-Book-3-Chapters-1-20'
+          : bookNumber === 2
+            ? 'Oscar-Jones-Book-2-Chapters-1-20'
+            : 'Oscar-Jones-Chapters-1-20';
   const filename = `${baseFilename}${pagesPerSheet === 2 ? '-2-Pages' : ''}.pdf`;
 
   if (outputMode === 'print') {

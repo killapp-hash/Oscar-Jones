@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BookOpen } from 'lucide-react';
 import { ResilientImage } from './ResilientImage';
 
-type BookNumber = 1 | 2 | 3 | 4;
+type BookNumber = 1 | 2 | 3 | 4 | 5;
 
 interface CharactersViewProps {
   showImages: boolean;
@@ -28,7 +28,7 @@ const CHARACTERS: CharacterEntry[] = [
     initials: 'OJ',
     role: 'Age 11 · Main Explorer',
     home: 'Ellery, New Zealand',
-    books: [1, 2, 3, 4],
+    books: [1, 2, 3, 4, 5],
     description:
       'Blonde-haired, curious, and always ready for a trip through a hidden doorway. Oscar wears ordinary clothes—a dark blue Oxford shirt and black shorts—loves road trips and pizza, and keeps the secret of the Blue Portal safe.',
     highlights: 'Emerald Broom · Rusty patterned wand · Route 1 copper mini bus',
@@ -41,7 +41,7 @@ const CHARACTERS: CharacterEntry[] = [
     initials: 'AM',
     role: 'Age 12 · Year 7/8 Wizard',
     home: 'Moonspire Region (Five-Storey Castle)',
-    books: [3, 4],
+    books: [3, 4, 5],
     description:
       'A friendly young wizard at Moonspire Intermediate who wears his black ST. GERMAIN hoodie every day now that the principal got rid of school uniforms permanently because kids complained they were uncomfortable. He built the secret Blue Portal under Ander’s Books and lives in a castle-looking five-storey stone home measuring 42.145 sqm on every floor.',
     highlights: 'Knows Skipikii!, Spray-Scrawl!, Stop-Point! (7.23s), and Green-Drop!',
@@ -54,7 +54,7 @@ const CHARACTERS: CharacterEntry[] = [
     initials: 'DJ',
     role: 'Age 8 · Oscar’s Little Brother',
     home: 'Ellery, New Zealand',
-    books: [1, 2, 3, 4],
+    books: [1, 2, 3, 4, 5],
     description:
       'Boundless energy, giant grins, and always asking Oscar for pocket money at Ander’s Books. Blonde-haired Danny wears a khaki zip-up jacket (jumper) and jean shorts, loves burgers and chips from Terracoat and BurgerFuel, collects toy buses, and treasures his glowing green 2027 lucky stone.',
     highlights: 'Reindeer-kid fan of the Broadway fire show · Lego bus collector',
@@ -67,7 +67,7 @@ const CHARACTERS: CharacterEntry[] = [
     initials: 'MJ',
     role: 'Dad · Chef & Restaurant Owner',
     home: 'Ellery, New Zealand',
-    books: [1, 2, 3, 4],
+    books: [1, 2, 3, 4, 5],
     description:
       'Tall and broad with brown hair and a deep voice, Mr Jones wears a crisp black Oxford shirt, owns Terracoat restaurant, and loves oven-fired pizza so much the family home has three pizza ovens. He buys heaps of books even if he doesn’t finish most of them.',
     highlights: 'Terracoat owner · Fast pizza eater · Weekend walk leader',
@@ -80,12 +80,12 @@ const CHARACTERS: CharacterEntry[] = [
     initials: 'SJ',
     role: 'Mum · Artist & Reader',
     home: 'Ellery, New Zealand',
-    books: [1, 2, 3, 4],
+    books: [1, 2, 3, 4, 5],
     description:
-      'Tall, calm, and sharp-eyed with blonde hair, jeans, and her brown Huffer t-shirt, Mrs Jones is an artist who actually reads every book she buys, listens to pop songs, helps at Terracoat, and gently keeps Mr Jones from booking the wrong hotel or eating too much junk food.',
+      'Tall, calm, and sharp-eyed with neatly tied-back blonde hair, jeans, and her brown Huffer t-shirt, Mrs Jones is an artist who actually reads every book she buys, listens to pop songs, helps at Terracoat, and gently keeps Mr Jones from booking the wrong hotel or eating too much junk food.',
     highlights: 'Painter · Book lover · Family trip planner',
-    portrait: '/src/assets/images/char_mrs_jones_1798485890613.jpg',
-    portraitAlt: 'Blonde-haired Mrs Jones smiling warmly in her brown Huffer t-shirt and jeans.',
+    portrait: '/src/assets/images/char_mrs_jones_tied_hair_1798528141297.jpg',
+    portraitAlt: 'Mrs Jones with neatly tied-back blonde hair smiling warmly in her brown Huffer t-shirt and jeans.',
     firstAppearance: { book: 1, chapter: 2, label: 'Book 1 · Ch. 2' },
   },
   {
@@ -93,12 +93,12 @@ const CHARACTERS: CharacterEntry[] = [
     initials: 'MA',
     role: 'Owner · Ander’s Books',
     home: 'Broadway, Ellery',
-    books: [1, 2, 3, 4],
+    books: [1, 2, 3, 4, 5],
     description:
       'The young, blonde-haired, spectacled owner of Ellery’s narrow two-storey castle-shaped bookshop, usually seen in a petrol blue Barkers Hylton peached polo shirt. Above ground it smells of crisp paperbacks and stationery; down its hidden cellar stairs glows the secret sapphire-blue portal to Moonspire.',
     highlights: 'Petrol blue polo · Two-storey castle bookshop · Blue Portal gateway',
-    portrait: '/src/assets/images/char_mr_ander_young_polo_1798487923224.jpg',
-    portraitAlt: 'Young blonde-haired Mr Ander wearing thin round glasses and a petrol blue peached cotton polo shirt inside Ander’s Books.',
+    portrait: '/src/assets/images/char_mr_ander_fun_book_1798529180155.jpg',
+    portraitAlt: 'Young blonde-haired Mr Ander laughing warmly in his petrol blue peached cotton polo shirt and thin round glasses, holding an open book while grabbing another off the shelf inside Ander’s Books.',
     firstAppearance: { book: 1, chapter: 1, label: 'Book 1 · Ch. 1' },
   },
   {
@@ -174,7 +174,7 @@ const CHARACTERS: CharacterEntry[] = [
     initials: 'MS',
     role: 'Teacher · Maths & English',
     home: 'Moonspire Intermediate · Class 7-8B',
-    books: [4],
+    books: [4, 5],
     description:
       'A grumpy, strict teacher in a dark grey tweed jacket and round glasses who tries to ban all normal stationery and make Class 7-8B use chippys and wands instead—even though he only teaches Maths and English!',
     highlights: 'Strict homeroom teacher · Takes gel pens and highlighters',
@@ -187,7 +187,7 @@ const CHARACTERS: CharacterEntry[] = [
     initials: 'MH',
     role: 'Teacher · All Magic Subjects',
     home: 'Moonspire Intermediate · Class 7-8B',
-    books: [4],
+    books: [4, 5],
     description:
       'A kind, cheerful teacher in an olive knit cardigan who teaches Broom Care, Room Spells, Quick Fixes, Yard Rules, Potions, PE, and The Ultimate Wand Guide. She saves Day 1 by handing everyone’s stationery right back.',
     highlights: 'Returns confiscated pencil cases · Makes magic fun and easy',
@@ -196,16 +196,16 @@ const CHARACTERS: CharacterEntry[] = [
     firstAppearance: { book: 4, chapter: 10, label: 'Book 4 · Ch. 10' },
   },
   {
-    name: 'Maya',
-    initials: 'MY',
+    name: 'Jessica',
+    initials: 'JE',
     role: 'Classmate · Class 7-8B',
     home: 'Moonspire Intermediate',
     books: [4],
     description:
-      'A friendly Class 7-8B classmate who wears a yellow hoodie, laughs about her tricky teacup in Quick Fixes, sits with Oscar and Albert at Lunchtime, and joins in the sunny Lunch Play soccer match.',
-    highlights: 'Yellow hoodie · Lunch Play defender · Friendly classmate',
-    portrait: '/src/assets/images/char_maya_classmate_1798485894093.jpg',
-    portraitAlt: 'Smiling Class 7-8B classmate Maya wearing a yellow hoodie at Moonspire Intermediate.',
+      'A friendly Class 7-8B classmate with bright orange hair who wears a yellow hoodie, laughs about her tricky teacup in Quick Fixes, sits with Oscar and Albert at Lunchtime, and joins in the sunny Lunch Play soccer match.',
+    highlights: 'Orange hair · Yellow hoodie · Lunch Play defender',
+    portrait: '/src/assets/images/char_jessica_orange_hair_1798529180732.jpg',
+    portraitAlt: 'Smiling fair-skinned Class 7-8B classmate Jessica with bright orange hair in a ponytail, wearing a yellow hoodie and backpack outside Moonspire Intermediate.',
     firstAppearance: { book: 4, chapter: 15, label: 'Book 4 · Ch. 15' },
   },
   {
@@ -220,6 +220,45 @@ const CHARACTERS: CharacterEntry[] = [
     portrait: '/src/assets/images/char_leo_classmate_1798485892668.jpg',
     portraitAlt: 'Curly-haired Class 7-8B classmate Leo smiling brightly at Moonspire Intermediate.',
     firstAppearance: { book: 4, chapter: 15, label: 'Book 4 · Ch. 15' },
+  },
+  {
+    name: 'Mr. Campbell',
+    initials: 'MC',
+    role: 'New Principal · Former Deputy',
+    home: 'Moonspire Intermediate',
+    books: [5],
+    description:
+      'Former deputy principal who becomes the new principal of Moonspire Intermediate after Mr. Stinger and the old principal get arrested. Super cheerful about his big pay rise, he is hiring a new deputy principal and announces that Class 7-8A will soon split into Class 7-8B and Class 7-8C for Blocks 1 and 2.',
+    highlights: 'Big pay rise grin · Reads out the split-class list',
+    portrait: '/src/assets/images/bk5_ch9_campbell_split_class_1798533024594.jpg',
+    portraitAlt: 'Smiling new Principal Mr. Campbell in a navy suit and burgundy tie holding a clipboard inside Class 7-8A.',
+    firstAppearance: { book: 5, chapter: 9, label: 'Book 5 · Ch. 9' },
+  },
+  {
+    name: 'Mr. Coleman',
+    initials: 'CO',
+    role: 'Teacher · Class 7-8B',
+    home: 'Moonspire Intermediate',
+    books: [5],
+    description:
+      'Oscar’s friendly, loud, and super lively teacher during the split-class mornings in Class 7-8B. He tells funny jokes, turns Maths and English into fast games, and makes sitting on the sticky floor a lot easier.',
+    highlights: 'Loud & fun style · Fast board games · Big warm grin',
+    portrait: '/src/assets/images/bk5_ch11_coleman_more_floor_kids_1798533161887.jpg',
+    portraitAlt: 'Smiling energetic teacher Mr. Coleman in a light blue button-up shirt teaching Class 7-8B while Oscar and seven classmates sit on the wooden floor.',
+    firstAppearance: { book: 5, chapter: 11, label: 'Book 5 · Ch. 11' },
+  },
+  {
+    name: 'Mrs. Kemp',
+    initials: 'MK',
+    role: 'Teacher · Class 7-8C',
+    home: 'Moonspire Intermediate',
+    books: [5],
+    description:
+      'Albert’s kind, calm, and very neat teacher during the split-class mornings in Class 7-8C. She speaks softly, keeps every rule tidy on the board, loves quiet reading, and checks in kindly on the kids sitting on the sticky floor.',
+    highlights: 'Calm & neat style · Quiet reading · Soft blue cardigan',
+    portrait: '/src/assets/images/bk5_ch12_kemp_more_floor_kids_1798533179924.jpg',
+    portraitAlt: 'Gentle smiling teacher Mrs. Kemp in a soft blue cardigan holding a book in calm Class 7-8C while Albert and six classmates sit on the wooden floor.',
+    firstAppearance: { book: 5, chapter: 12, label: 'Book 5 · Ch. 12' },
   },
 ];
 
@@ -236,7 +275,7 @@ export function CharactersView({ showImages, onSelectChapter }: CharactersViewPr
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-stone-200 dark:border-stone-800 pb-8 mb-10">
         <div>
           <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-3">
-            Who’s Who · Books 1–4
+            Who’s Who · Books 1–5
           </p>
           <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
             Characters
@@ -258,6 +297,7 @@ export function CharactersView({ showImages, onSelectChapter }: CharactersViewPr
               [2, 'Book 2'],
               [3, 'Book 3'],
               [4, 'Book 4'],
+              [5, 'Book 5'],
             ] as [FilterTab, string][]
           ).map(([val, label]) => (
             <button

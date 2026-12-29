@@ -35,7 +35,7 @@ export type PaperTheme = 'archival' | 'sepia' | 'night';
 export type FontScale = 'sm' | 'md' | 'lg';
 
 interface BookReaderProps {
-  bookNumber: 1 | 2 | 3 | 4;
+  bookNumber: 1 | 2 | 3 | 4 | 5;
   chapters: Chapter[];
   chapter: Chapter;
   readChapters: number[];
@@ -44,7 +44,7 @@ interface BookReaderProps {
   storyMode: StoryMode;
   showImages: boolean;
   language: LanguageCode;
-  onChangeBook: (book: 1 | 2 | 3 | 4) => void;
+  onChangeBook: (book: 1 | 2 | 3 | 4 | 5) => void;
   onChangePaperTheme: (theme: PaperTheme) => void;
   onChangeFontScale: (scale: FontScale) => void;
   onSelectChapter: (chapterNum: number) => void;
@@ -719,7 +719,7 @@ export function BookReader({
               role="group"
               aria-label="Select book"
             >
-              {([1, 2, 3, 4] as const).map((num) => (
+              {([1, 2, 3, 4, 5] as const).map((num) => (
                 <button
                   key={num}
                   type="button"
@@ -991,7 +991,7 @@ export function BookReader({
                       isBeingSpoken
                         ? 'bg-[#00583A]/10 dark:bg-emerald-400/10 rounded-md px-3 py-1.5 -mx-3 transition-colors'
                         : ''
-                    } text-pretty`}
+                    } whitespace-pre-line text-pretty`}
                   >
                     {paragraph}
                   </p>
@@ -1060,10 +1060,18 @@ export function BookReader({
                 ) : (
                   <div className="p-4 rounded-lg border border-stone-200 dark:border-stone-800 sm:text-right">
                     <span className="font-display text-xs font-semibold uppercase tracking-wider text-[#00583A] dark:text-emerald-400">
-                      {bookNumber === 2 ? `${t.theEnd} · Book 2` : t.theEnd}
+                      {bookNumber === 5
+                        ? 'To Be Continued · Book 5'
+                        : bookNumber === 2
+                          ? `${t.theEnd} · Book 2`
+                          : t.theEnd}
                     </span>
                     <p className="font-display text-base font-bold mt-1">
-                      {bookNumber === 2 ? t.book2EndNote : t.book1EndNote}
+                      {bookNumber === 5
+                        ? 'More Book 5 chapters coming soon!'
+                        : bookNumber === 2
+                          ? t.book2EndNote
+                          : t.book1EndNote}
                     </p>
                   </div>
                 )}

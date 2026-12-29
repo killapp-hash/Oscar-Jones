@@ -4,13 +4,14 @@ import { CHAPTERS } from '../data/chapters';
 import { BOOK2_CHAPTERS } from '../data/book2Chapters';
 import { BOOK3_CHAPTERS } from '../data/book3Chapters';
 import { BOOK4_CHAPTERS } from '../data/book4Chapters';
+import { BOOK5_CHAPTERS } from '../data/book5Chapters';
 import { ResilientImage } from './ResilientImage';
 
 interface GalleryViewProps {
   showImages: boolean;
-  initialBook?: 1 | 2 | 3 | 4;
+  initialBook?: 1 | 2 | 3 | 4 | 5;
   onOpenSettings: () => void;
-  onSelectChapter: (chapterNum: number, bookNumber: 1 | 2 | 3 | 4) => void;
+  onSelectChapter: (chapterNum: number, bookNumber: 1 | 2 | 3 | 4 | 5) => void;
 }
 
 export function GalleryView({
@@ -19,15 +20,17 @@ export function GalleryView({
   onOpenSettings,
   onSelectChapter,
 }: GalleryViewProps) {
-  const [galleryBook, setGalleryBook] = useState<1 | 2 | 3 | 4>(initialBook);
+  const [galleryBook, setGalleryBook] = useState<1 | 2 | 3 | 4 | 5>(initialBook);
   const sourceChapters =
-    galleryBook === 4
-      ? BOOK4_CHAPTERS
-      : galleryBook === 3
-        ? BOOK3_CHAPTERS
-        : galleryBook === 2
-          ? BOOK2_CHAPTERS
-          : CHAPTERS;
+    galleryBook === 5
+      ? BOOK5_CHAPTERS
+      : galleryBook === 4
+        ? BOOK4_CHAPTERS
+        : galleryBook === 3
+          ? BOOK3_CHAPTERS
+          : galleryBook === 2
+            ? BOOK2_CHAPTERS
+            : CHAPTERS;
   const illustratedChapters = sourceChapters.filter((ch) => Boolean(ch.illustration));
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
@@ -62,8 +65,9 @@ export function GalleryView({
   const book2Count = BOOK2_CHAPTERS.filter((ch) => Boolean(ch.illustration)).length;
   const book3Count = BOOK3_CHAPTERS.filter((ch) => Boolean(ch.illustration)).length;
   const book4Count = BOOK4_CHAPTERS.filter((ch) => Boolean(ch.illustration)).length;
+  const book5Count = BOOK5_CHAPTERS.filter((ch) => Boolean(ch.illustration)).length;
 
-  const handleSwitchGalleryBook = (book: 1 | 2 | 3 | 4) => {
+  const handleSwitchGalleryBook = (book: 1 | 2 | 3 | 4 | 5) => {
     setGalleryBook(book);
     setActiveIndex(null);
   };
@@ -147,6 +151,17 @@ export function GalleryView({
             >
               Book 4 ({book4Count} Plates)
             </button>
+            <button
+              type="button"
+              onClick={() => handleSwitchGalleryBook(5)}
+              className={`px-3.5 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                galleryBook === 5
+                  ? 'bg-[#00583A] text-white shadow-xs'
+                  : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+              }`}
+            >
+              Book 5 ({book5Count} Plates)
+            </button>
           </div>
         </div>
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
@@ -154,13 +169,15 @@ export function GalleryView({
             Storybook Illustrations Gallery
           </h2>
           <p className="font-serif text-sm text-stone-600 dark:text-stone-400 max-w-md">
-            {galleryBook === 4
-              ? `${book4Count} plates from Book 4 (Chapters 1–20): mufti enrolment day, castle school, Mr. Stinger, Mrs. Hills, Potions, Lunch Play, and Class 7-8B. Click any plate to inspect it or open its chapter.`
-              : galleryBook === 3
-                ? `${book3Count} photorealistic scenes from Book 3: New Year’s Eve, Moonspire magic, the five-storey castle, and Albert’s journey home. Click any plate to inspect it or open its chapter.`
-                : galleryBook === 2
-                  ? `${book2Count} storybook scenes and photographs from Book 2: Nightbramble to Christmas on Broadway. Click any plate to inspect it or open its chapter.`
-                  : `${book1Count} storybook scenes and photographs accompanying Oscar’s first journey. Click any plate to inspect it at full scale or open its chapter.`}
+            {galleryBook === 5
+              ? `${book5Count} plates from Book 5 (Chapters 1–15): the secret room, pipe escape, Mr. Stinger’s lap punishment, the cops, Mr. Campbell, Mr. Coleman’s Class 7-8B, and Mrs. Kemp’s Class 7-8C. Click any plate to inspect it or open its chapter.`
+              : galleryBook === 4
+                ? `${book4Count} plates from Book 4 (Chapters 1–20): mufti enrolment day, castle school, Mr. Stinger, Mrs. Hills, Potions, Lunch Play, and Class 7-8B. Click any plate to inspect it or open its chapter.`
+                : galleryBook === 3
+                  ? `${book3Count} photorealistic scenes from Book 3: New Year’s Eve, Moonspire magic, the five-storey castle, and Albert’s journey home. Click any plate to inspect it or open its chapter.`
+                  : galleryBook === 2
+                    ? `${book2Count} storybook scenes and photographs from Book 2: Nightbramble to Christmas on Broadway. Click any plate to inspect it or open its chapter.`
+                    : `${book1Count} storybook scenes and photographs accompanying Oscar’s first journey. Click any plate to inspect it at full scale or open its chapter.`}
           </p>
         </div>
       </div>

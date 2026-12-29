@@ -121,8 +121,8 @@ export const CHAPTERS: Chapter[] = [
     readingTimeMinutes: 2,
     pullQuote: 'His favourite food was oven-fired pizza, which was why the house ended up with three pizza ovens.',
     illustration: {
-      src: '/src/assets/images/bk1_jones_pizza_brown_huffer_1798485383753.jpg',
-      alt: 'The Jones family smiling outside their sunny brick house in Ellery beside gleaming outdoor wood-fired pizza ovens, with Mrs Jones in a brown Huffer t-shirt and jeans.',
+      src: '/src/assets/images/bk1_pizza_mrsj_tied_1798528140615.jpg',
+      alt: 'The Jones family smiling outside their sunny brick house in Ellery beside gleaming outdoor wood-fired pizza ovens, with Mrs Jones wearing a brown Huffer t-shirt, jeans, and neatly tied-back blonde hair.',
       caption: 'Fig. 2 — Mr Jones, Mrs Jones, Danny, and Oscar outside their minimalist brick house in Ellery beside their famous outdoor wood-fired pizza ovens.',
       figureNumber: 'Fig. 2',
       aspect: '16:9',

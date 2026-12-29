@@ -13,6 +13,7 @@ import { CHAPTERS, COVER_ILLUSTRATION, type StoryMode } from './data/chapters';
 import { BOOK2_CHAPTERS, BOOK2_COVER_ILLUSTRATION } from './data/book2Chapters';
 import { BOOK3_CHAPTERS, BOOK3_COVER_ILLUSTRATION } from './data/book3Chapters';
 import { BOOK4_CHAPTERS, BOOK4_COVER_ILLUSTRATION } from './data/book4Chapters';
+import { BOOK5_CHAPTERS, BOOK5_COVER_ILLUSTRATION } from './data/book5Chapters';
 import {
   getLanguageOption,
   getUiStrings,
@@ -39,7 +40,7 @@ import {
 } from './utils/pdfGenerator';
 
 type ActiveView = 'cover' | 'contents' | 'reader' | 'map' | 'gallery' | 'characters' | 'author' | 'settings' | 'pdf';
-type BookNumber = 1 | 2 | 3 | 4;
+type BookNumber = 1 | 2 | 3 | 4 | 5;
 
 const BOOK1_PARTS = [
   'All Parts',
@@ -75,12 +76,20 @@ const BOOK4_PARTS = [
   'Part V · Lunch, Afternoon & Home',
 ] as const;
 
+const BOOK5_PARTS = [
+  'All Parts',
+  'Part I · Back to Moonspire',
+  'Part II · The Secret Room & Escape',
+  'Part III · The Law & A New Principal',
+  'Part IV · Split Classes & Home Time',
+] as const;
+
 export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>('cover');
   const [activeBook, setActiveBook] = useState<BookNumber>(() => {
     try {
       const saved = localStorage.getItem('ellery_active_book');
-      return saved === '4' ? 4 : saved === '3' ? 3 : saved === '2' ? 2 : 1;
+      return saved === '5' ? 5 : saved === '4' ? 4 : saved === '3' ? 3 : saved === '2' ? 2 : 1;
     } catch {
       return 1;
     }
@@ -126,6 +135,16 @@ export default function App() {
     }
   });
 
+  const [currentChapterBook5, setCurrentChapterBook5] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('ellery_book5_current_chapter');
+      const parsed = saved ? Number(saved) : 1;
+      return parsed >= 1 && parsed <= BOOK5_CHAPTERS.length ? parsed : 1;
+    } catch {
+      return 1;
+    }
+  });
+
   const [readChaptersBook1, setReadChaptersBook1] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('ellery_read_chapters');
@@ -156,6 +175,15 @@ export default function App() {
   const [readChaptersBook4, setReadChaptersBook4] = useState<number[]>(() => {
     try {
       const saved = localStorage.getItem('ellery_book4_read_chapters');
+      return saved ? (JSON.parse(saved) as number[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const [readChaptersBook5, setReadChaptersBook5] = useState<number[]>(() => {
+    try {
+      const saved = localStorage.getItem('ellery_book5_read_chapters');
       return saved ? (JSON.parse(saved) as number[]) : [];
     } catch {
       return [];
@@ -309,6 +337,22 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem('ellery_book5_current_chapter', String(currentChapterBook5));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [currentChapterBook5]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('ellery_book5_read_chapters', JSON.stringify(readChaptersBook5));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [readChaptersBook5]);
+
+  useEffect(() => {
+    try {
       localStorage.setItem('ellery_font_scale', fontScale);
     } catch {
       // Ignore storage errors
@@ -349,13 +393,15 @@ export default function App() {
     }
 
     const list =
-      activeBook === 4
-        ? BOOK4_CHAPTERS
-        : activeBook === 3
-          ? BOOK3_CHAPTERS
-          : activeBook === 2
-            ? BOOK2_CHAPTERS
-            : CHAPTERS;
+      activeBook === 5
+        ? BOOK5_CHAPTERS
+        : activeBook === 4
+          ? BOOK4_CHAPTERS
+          : activeBook === 3
+            ? BOOK3_CHAPTERS
+            : activeBook === 2
+              ? BOOK2_CHAPTERS
+              : CHAPTERS;
     setDirLoading(true);
     translateDirectory(list, activeBook, language)
       .then((entries) => {
@@ -387,7 +433,9 @@ export default function App() {
       setActiveBook(bookOverride);
       setPartFilter('All Parts');
     }
-    if (targetBook === 4) {
+    if (targetBook === 5) {
+      setCurrentChapterBook5(num);
+    } else if (targetBook === 4) {
       setCurrentChapterBook4(num);
     } else if (targetBook === 3) {
       setCurrentChapterBook3(num);
@@ -406,7 +454,11 @@ export default function App() {
   };
 
   const toggleReadChapter = (num: number) => {
-    if (activeBook === 4) {
+    if (activeBook === 5) {
+      setReadChaptersBook5((prev) =>
+        prev.includes(num) ? prev.filter((item) => item !== num) : [...prev, num],
+      );
+    } else if (activeBook === 4) {
       setReadChaptersBook4((prev) =>
         prev.includes(num) ? prev.filter((item) => item !== num) : [...prev, num],
       );
@@ -481,37 +533,45 @@ export default function App() {
   };
 
   const activeChapters =
-    activeBook === 4
-      ? BOOK4_CHAPTERS
-      : activeBook === 3
-        ? BOOK3_CHAPTERS
-        : activeBook === 2
-          ? BOOK2_CHAPTERS
-          : CHAPTERS;
+    activeBook === 5
+      ? BOOK5_CHAPTERS
+      : activeBook === 4
+        ? BOOK4_CHAPTERS
+        : activeBook === 3
+          ? BOOK3_CHAPTERS
+          : activeBook === 2
+            ? BOOK2_CHAPTERS
+            : CHAPTERS;
   const activeParts =
-    activeBook === 4
-      ? BOOK4_PARTS
-      : activeBook === 3
-        ? BOOK3_PARTS
-        : activeBook === 2
-          ? BOOK2_PARTS
-          : BOOK1_PARTS;
+    activeBook === 5
+      ? BOOK5_PARTS
+      : activeBook === 4
+        ? BOOK4_PARTS
+        : activeBook === 3
+          ? BOOK3_PARTS
+          : activeBook === 2
+            ? BOOK2_PARTS
+            : BOOK1_PARTS;
   const currentChapterNum =
-    activeBook === 4
-      ? currentChapterBook4
-      : activeBook === 3
-        ? currentChapterBook3
-        : activeBook === 2
-          ? currentChapterBook2
-          : currentChapterBook1;
+    activeBook === 5
+      ? currentChapterBook5
+      : activeBook === 4
+        ? currentChapterBook4
+        : activeBook === 3
+          ? currentChapterBook3
+          : activeBook === 2
+            ? currentChapterBook2
+            : currentChapterBook1;
   const readChapters =
-    activeBook === 4
-      ? readChaptersBook4
-      : activeBook === 3
-        ? readChaptersBook3
-        : activeBook === 2
-          ? readChaptersBook2
-          : readChaptersBook1;
+    activeBook === 5
+      ? readChaptersBook5
+      : activeBook === 4
+        ? readChaptersBook4
+        : activeBook === 3
+          ? readChaptersBook3
+          : activeBook === 2
+            ? readChaptersBook2
+            : readChaptersBook1;
   const t = getUiStrings(language);
   const langMeta = getLanguageOption(language);
 
@@ -700,16 +760,29 @@ export default function App() {
                         >
                           Book 4
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSwitchBook(5)}
+                          className={`px-3.5 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                            activeBook === 5
+                              ? 'bg-[#00583A] text-white shadow-xs'
+                              : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white'
+                          }`}
+                        >
+                          Book 5
+                        </button>
                       </div>
 
                       <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400">
-                        {activeBook === 4
-                          ? `Book 4 · Chapters 1–${BOOK4_CHAPTERS.length}`
-                          : activeBook === 3
-                            ? `Book 3 · Chapters 1–${BOOK3_CHAPTERS.length}`
-                            : activeBook === 2
-                              ? `Book 2 · Chapters 1–${BOOK2_CHAPTERS.length}`
-                              : `${showImages ? 'Illustrated Edition' : 'Text-Only Edition'} · ${storyMode === 'original' ? 'FIRST EDITION' : 'SECOND EDITION'}`}
+                        {activeBook === 5
+                          ? `Book 5 · Chapters 1–${BOOK5_CHAPTERS.length}`
+                          : activeBook === 4
+                            ? `Book 4 · Chapters 1–${BOOK4_CHAPTERS.length}`
+                            : activeBook === 3
+                              ? `Book 3 · Chapters 1–${BOOK3_CHAPTERS.length}`
+                              : activeBook === 2
+                                ? `Book 2 · Chapters 1–${BOOK2_CHAPTERS.length}`
+                                : `${showImages ? 'Illustrated Edition' : 'Text-Only Edition'} · ${storyMode === 'original' ? 'FIRST EDITION' : 'SECOND EDITION'}`}
                       </p>
                     </div>
 
@@ -717,22 +790,26 @@ export default function App() {
                       <div className="border border-white/80 rounded-[5px] px-5 py-4 sm:px-6 sm:py-5">
                         <div className="flex items-center justify-between gap-2 text-xs font-display font-semibold tracking-[0.14em] uppercase text-white/80 mb-1.5 tabular-nums">
                           <span>
-                            {activeBook === 4
-                              ? 'JOINING MOONSPIRE INTERMEDIATE'
-                              : activeBook === 3
-                                ? 'NEW YEAR’S EVE TO 2027'
-                                : activeBook === 2
-                                  ? 'NIGHTBRAMBLE TO CHRISTMAS ON BROADWAY'
-                                  : 'ELLERY TO NIGHTBRAMBLE'}
+                            {activeBook === 5
+                              ? 'THE SECRET ROOM & NEW PRINCIPAL'
+                              : activeBook === 4
+                                ? 'JOINING MOONSPIRE INTERMEDIATE'
+                                : activeBook === 3
+                                  ? 'NEW YEAR’S EVE TO 2027'
+                                  : activeBook === 2
+                                    ? 'NIGHTBRAMBLE TO CHRISTMAS ON BROADWAY'
+                                    : 'ELLERY TO NIGHTBRAMBLE'}
                           </span>
                           <span>
-                            {activeBook === 4
-                              ? `BOOK 4 · ${BOOK4_CHAPTERS.length} CHAPTERS`
-                              : activeBook === 3
-                                ? `BOOK 3 · ${BOOK3_CHAPTERS.length} CHAPTERS`
-                                : activeBook === 2
-                                  ? `BOOK 2 · ${BOOK2_CHAPTERS.length} CHAPTERS`
-                                  : '20 CHAPTERS'}
+                            {activeBook === 5
+                              ? `BOOK 5 · ${BOOK5_CHAPTERS.length} CHAPTERS`
+                              : activeBook === 4
+                                ? `BOOK 4 · ${BOOK4_CHAPTERS.length} CHAPTERS`
+                                : activeBook === 3
+                                  ? `BOOK 3 · ${BOOK3_CHAPTERS.length} CHAPTERS`
+                                  : activeBook === 2
+                                    ? `BOOK 2 · ${BOOK2_CHAPTERS.length} CHAPTERS`
+                                    : '20 CHAPTERS'}
                           </span>
                         </div>
                         <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.08] [text-wrap:balance]">
@@ -742,35 +819,41 @@ export default function App() {
                     </div>
 
                     <h2 className="font-display text-xl sm:text-2xl font-semibold text-stone-800 dark:text-stone-200 mb-5 [text-wrap:balance]">
-                      {activeBook === 4
-                        ? 'Mufti Day, Chippy Pens & Class 7-8B'
-                        : activeBook === 3
-                          ? 'Moonspire Magic, The Five-Storey Castle & 2027'
-                          : activeBook === 2
-                            ? t.book2Subtitle
-                            : t.book1Subtitle}
+                      {activeBook === 5
+                        ? 'Secret Trapdoor, Pipe Escape & Mr. Campbell'
+                        : activeBook === 4
+                          ? 'Mufti Day, Chippy Pens & Class 7-8B'
+                          : activeBook === 3
+                            ? 'Moonspire Magic, The Five-Storey Castle & 2027'
+                            : activeBook === 2
+                              ? t.book2Subtitle
+                              : t.book1Subtitle}
                     </h2>
 
                     <p className="font-serif text-base sm:text-lg leading-relaxed text-stone-700 dark:text-stone-300 max-w-prose mb-6">
-                      {activeBook === 4
-                        ? 'All 20 chapters of Book 4! Oscar joins Moonspire Intermediate in mufti (uniforms are gone for good!), visits Albert in his black ST. GERMAIN hoodie, gets all eight school textbooks and cool stationery, writes his enrolment form with a chippy, lands in Class 7-8B, survives grumpy Mr. Stinger, meets awesome Mrs. Hills, plays soccer during Lunch Play, and learns his first wand tricks!'
-                        : activeBook === 3
-                          ? 'All 20 chapters of Book 3! Ring in 2027, meet twelve-year-old wizard Albert McNeil, master the Emerald Broom, learn instant graffiti, the 7.23-second freeze spell, and mini emeralds—explore Albert’s five-storey castle home, chase a cheeky magpie, and bring Albert safely back home by Chapter 18.'
-                          : activeBook === 2
-                            ? t.book2Blurb
-                            : t.book1Blurb}
+                      {activeBook === 5
+                        ? '15 of 20 chapters of Book 5 in easy words for kids! Oscar and Albert walk back to Moonspire Intermediate, survive Mr. Stinger’s stinky secret room, escape through a pipe, watch Mrs. Hills call the cops, and get split up into Mr. Coleman’s lively Class 7-8B and Mrs. Kemp’s calm Class 7-8C—sitting on the sticky floor until home time!'
+                        : activeBook === 4
+                          ? 'All 20 chapters of Book 4! Oscar joins Moonspire Intermediate in mufti (uniforms are gone for good!), visits Albert in his black ST. GERMAIN hoodie, gets all eight school textbooks and cool stationery, writes his enrolment form with a chippy, lands in Class 7-8B, survives grumpy Mr. Stinger, meets awesome Mrs. Hills, plays soccer during Lunch Play, and learns his first wand tricks!'
+                          : activeBook === 3
+                            ? 'All 20 chapters of Book 3! Ring in 2027, meet twelve-year-old wizard Albert McNeil, master the Emerald Broom, learn instant graffiti, the 7.23-second freeze spell, and mini emeralds—explore Albert’s five-storey castle home, chase a cheeky magpie, and bring Albert safely back home by Chapter 18.'
+                            : activeBook === 2
+                              ? t.book2Blurb
+                              : t.book1Blurb}
                     </p>
 
                     <p className="font-serif italic text-sm text-stone-500 dark:text-stone-400 mb-8">
                       {language !== 'en'
                         ? `${langMeta.nativeName} (${langMeta.name})`
-                        : activeBook === 4
-                          ? `First ${BOOK4_CHAPTERS.length} chapters of Book 4 written in easy, fun everyday words, with ${showImages ? 'five new illustrations, ' : 'text-only mode active, '}Read Aloud mode, and instant Book 4 PDF download.`
-                          : activeBook === 3
-                            ? `Complete ${BOOK3_CHAPTERS.length}-chapter edition of Book 3 with ${showImages ? 'twelve photorealistic story illustrations, ' : 'text-only mode active, '}Read Aloud mode, and instant Book 3 PDF download.`
-                            : activeBook === 2
-                              ? `Complete ${BOOK2_CHAPTERS.length}-chapter edition of Book 2 with ${showImages ? 'six story illustrations, ' : 'text-only mode active, '}British-accent Read Aloud mode, and instant Raleway-titled PDF download.`
-                              : `Complete 20-chapter edition with switchable FIRST EDITION and SECOND EDITION New Zealand English text, ${showImages ? 'eight story illustrations, ' : 'text-only mode active, '}and instant Raleway-titled PDF download.`}
+                        : activeBook === 5
+                          ? `${BOOK5_CHAPTERS.length}/20 chapters of Book 5 written in easy words for kids, with ${showImages ? 'eight illustrations, ' : 'text-only mode active, '}Read Aloud mode, and instant Book 5 PDF download.`
+                          : activeBook === 4
+                            ? `First ${BOOK4_CHAPTERS.length} chapters of Book 4 written in easy, fun everyday words, with ${showImages ? 'five new illustrations, ' : 'text-only mode active, '}Read Aloud mode, and instant Book 4 PDF download.`
+                            : activeBook === 3
+                              ? `Complete ${BOOK3_CHAPTERS.length}-chapter edition of Book 3 with ${showImages ? 'twelve photorealistic story illustrations, ' : 'text-only mode active, '}Read Aloud mode, and instant Book 3 PDF download.`
+                              : activeBook === 2
+                                ? `Complete ${BOOK2_CHAPTERS.length}-chapter edition of Book 2 with ${showImages ? 'six story illustrations, ' : 'text-only mode active, '}British-accent Read Aloud mode, and instant Raleway-titled PDF download.`
+                                : `Complete 20-chapter edition with switchable FIRST EDITION and SECOND EDITION New Zealand English text, ${showImages ? 'eight story illustrations, ' : 'text-only mode active, '}and instant Raleway-titled PDF download.`}
                     </p>
                   </div>
 
@@ -810,13 +893,15 @@ export default function App() {
                 {/* Right Column: Full-Height Frontispiece Plate */}
                 {showImages && (() => {
                   const activeCover =
-                    activeBook === 4
-                      ? BOOK4_COVER_ILLUSTRATION
-                      : activeBook === 3
-                        ? BOOK3_COVER_ILLUSTRATION
-                        : activeBook === 2
-                          ? BOOK2_COVER_ILLUSTRATION
-                          : COVER_ILLUSTRATION;
+                    activeBook === 5
+                      ? BOOK5_COVER_ILLUSTRATION
+                      : activeBook === 4
+                        ? BOOK4_COVER_ILLUSTRATION
+                        : activeBook === 3
+                          ? BOOK3_COVER_ILLUSTRATION
+                          : activeBook === 2
+                            ? BOOK2_COVER_ILLUSTRATION
+                            : COVER_ILLUSTRATION;
                   return (
                     <div className="lg:col-span-5 flex flex-col">
                       <div className="bg-[#EBE6DF] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg p-3 flex flex-col">
@@ -825,13 +910,15 @@ export default function App() {
                             src={activeCover.src}
                             alt={activeCover.alt}
                             fallbackTitle={
-                              activeBook === 4
-                                ? 'Oscar Jones · Book 4'
-                                : activeBook === 3
-                                  ? 'Oscar Jones · Book 3'
-                                  : activeBook === 2
-                                    ? 'Oscar Jones · Book 2'
-                                    : 'Oscar Jones'
+                              activeBook === 5
+                                ? 'Oscar Jones · Book 5'
+                                : activeBook === 4
+                                  ? 'Oscar Jones · Book 4'
+                                  : activeBook === 3
+                                    ? 'Oscar Jones · Book 3'
+                                    : activeBook === 2
+                                      ? 'Oscar Jones · Book 2'
+                                      : 'Oscar Jones'
                             }
                             className="w-full h-full object-cover rounded"
                           />
@@ -861,13 +948,15 @@ export default function App() {
                     Illustrations
                   </p>
                   <p className="font-display text-2xl font-bold text-stone-900 dark:text-stone-100 mt-1 tabular-nums">
-                    {activeBook === 4
-                      ? `${BOOK4_CHAPTERS.filter((ch) => Boolean(ch.illustration)).length + 1} Plates`
-                      : activeBook === 3
-                        ? '12 Plates'
-                        : activeBook === 2
-                          ? '6 Plates'
-                          : '8 Plates'}
+                    {activeBook === 5
+                      ? `${BOOK5_CHAPTERS.filter((ch) => Boolean(ch.illustration)).length + 1} Plates`
+                      : activeBook === 4
+                        ? `${BOOK4_CHAPTERS.filter((ch) => Boolean(ch.illustration)).length + 1} Plates`
+                        : activeBook === 3
+                          ? '12 Plates'
+                          : activeBook === 2
+                            ? '6 Plates'
+                            : '8 Plates'}
                   </p>
                 </div>
 
@@ -902,22 +991,26 @@ export default function App() {
               <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
                 <div>
                   <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-[#00583A] dark:text-emerald-400 mb-2">
-                    {activeBook === 4
-                      ? 'Book 4 · Five-Part Moonspire Intermediate Arc'
-                      : activeBook === 3
-                        ? 'Book 3 · Five-Part Moonspire & Ellery Arc'
-                        : activeBook === 2
-                          ? 'Book 2 · Four-Part Adventure & Christmas Arc'
-                          : 'Four-Part Structure'}
+                    {activeBook === 5
+                      ? 'Book 5 · Four-Part Moonspire Return Arc (15/20 Chapters)'
+                      : activeBook === 4
+                        ? 'Book 4 · Five-Part Moonspire Intermediate Arc'
+                        : activeBook === 3
+                          ? 'Book 3 · Five-Part Moonspire & Ellery Arc'
+                          : activeBook === 2
+                            ? 'Book 2 · Four-Part Adventure & Christmas Arc'
+                            : 'Four-Part Structure'}
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                    {activeBook === 4
-                      ? `Explore Book 4 (Chapters 1–${BOOK4_CHAPTERS.length})`
-                      : activeBook === 3
-                        ? `Explore Book 3 (Chapters 1–${BOOK3_CHAPTERS.length})`
-                        : activeBook === 2
-                          ? `Explore Book 2 (Chapters 1–${BOOK2_CHAPTERS.length})`
-                          : 'Explore the Journey'}
+                    {activeBook === 5
+                      ? `Explore Book 5 (Chapters 1–${BOOK5_CHAPTERS.length})`
+                      : activeBook === 4
+                        ? `Explore Book 4 (Chapters 1–${BOOK4_CHAPTERS.length})`
+                        : activeBook === 3
+                          ? `Explore Book 3 (Chapters 1–${BOOK3_CHAPTERS.length})`
+                          : activeBook === 2
+                            ? `Explore Book 2 (Chapters 1–${BOOK2_CHAPTERS.length})`
+                            : 'Explore the Journey'}
                   </h2>
                 </div>
                 <div className="flex items-center gap-4 font-display text-xs font-semibold">
@@ -1055,18 +1148,31 @@ export default function App() {
                   >
                     Book 4
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchBook(5)}
+                    className={`px-3 py-1.5 text-xs font-display font-semibold rounded-md transition-colors whitespace-nowrap ${
+                      activeBook === 5
+                        ? 'bg-[#00583A] text-white shadow-xs'
+                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white'
+                    }`}
+                  >
+                    Book 5
+                  </button>
                 </div>
               </div>
 
               <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                  {activeBook === 4
-                    ? `Book 4 · ${t.bookDirectory}`
-                    : activeBook === 3
-                      ? `Book 3 · ${t.bookDirectory}`
-                      : activeBook === 2
-                        ? `Book 2 · ${t.bookDirectory}`
-                        : t.bookDirectory}
+                  {activeBook === 5
+                    ? `Book 5 · ${t.bookDirectory}`
+                    : activeBook === 4
+                      ? `Book 4 · ${t.bookDirectory}`
+                      : activeBook === 3
+                        ? `Book 3 · ${t.bookDirectory}`
+                        : activeBook === 2
+                          ? `Book 2 · ${t.bookDirectory}`
+                          : t.bookDirectory}
                 </h2>
 
                 {/* Interactive Part Filter Tabs */}

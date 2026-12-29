@@ -41,7 +41,7 @@ function writeCache<T>(key: string, value: T): void {
 export async function translateChapter(
   chapter: Chapter,
   paragraphs: string[],
-  bookNumber: 1 | 2 | 3 | 4,
+  bookNumber: 1 | 2 | 3 | 4 | 5,
   storyMode: StoryMode,
   targetLanguage: LanguageCode,
 ): Promise<TranslatedChapterContent> {
@@ -104,7 +104,7 @@ export async function translateChapter(
 
 export async function translateDirectory(
   chapters: Chapter[],
-  bookNumber: 1 | 2 | 3 | 4,
+  bookNumber: 1 | 2 | 3 | 4 | 5,
   targetLanguage: LanguageCode,
 ): Promise<TranslatedDirectoryEntry[]> {
   if (targetLanguage === 'en') {

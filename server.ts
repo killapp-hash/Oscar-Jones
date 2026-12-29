@@ -221,9 +221,9 @@ Korean Literary & Audiobook Voice Rules (CRITICAL):
 - Drop unnecessary English-style pronouns (그는, 그녀는, 그의, 그녀의, 당신, 그것들) whenever the subject is already clear from context.
 - Turn clunky passive phrasing (~되었다, ~해졌다, ~에 의해) into vivid, natural active Korean verbs.
 - Break long or tangled English sentences into smooth, breath-sized Korean phrases with natural punctuation so spoken cadence rises and falls organically.
-- Use classic warm Korean storytelling narration (~했다 / ~이었다) paired with natural spoken dialogue: cheerful 반말 between kids/brothers (오스카, 대니, 앨버트, 마야, 레오), and warm 자연스러운 해요체 with adults (존스 씨, 존스 부인, 앤더 씨, 힐스 선생님).
+- Use classic warm Korean storytelling narration (~했다 / ~이었다) paired with natural spoken dialogue: cheerful 반말 between kids/brothers (오스카, 대니, 앨버트, 제시카, 레오), and warm 자연스러운 해요체 with adults (존스 씨, 존스 부인, 앤더 씨, 힐스 선생님).
 - Bring scenes alive with tasteful native Korean sound and motion words (의성어·의태어 like 쿵!, 휙, 싱긋, 우르르, 반짝반짝, 투덜투덜, 꿀꺽) where they fit naturally.
-- Use consistent natural Korean names: 오스카, 대니, 존스 씨, 존스 부인, 앨버트, 앤더 씨, 앤더 책방, 엘러리, 브로드웨이, 오클랜드, 문스파이어, 코퍼빌, 나이트브램블, 위키대리, 테라코트, 스팅거 선생님, 힐스 선생님, 마야, 레오.`;
+- Use consistent natural Korean names: 오스카, 대니, 존스 씨, 존스 부인, 앨버트, 앤더 씨, 앤더 책방, 엘러리, 브로드웨이, 오클랜드, 문스파이어, 코퍼빌, 나이트브램블, 위키대리, 테라코트, 스팅거 선생님, 힐스 선생님, 제시카, 레오.`;
 }
 
 async function startServer() {

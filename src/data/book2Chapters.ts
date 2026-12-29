@@ -397,8 +397,8 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     readingTimeMinutes: 3,
     pullQuote: 'By the time they stepped back, the minimalist brick house had officially surrendered to Christmas.',
     illustration: {
-      src: '/src/assets/images/bk2_ch11_tree_brown_huffer_1798485383984.jpg',
-      alt: 'Mr Jones, Mrs Jones in a brown Huffer t-shirt and jeans, Danny, and Oscar decorating a tall Christmas tree together beside sunny windows in their minimalist New Zealand brick house.',
+      src: '/src/assets/images/bk2_tree_mrsj_tied_1798528143229.jpg',
+      alt: 'Mr Jones, Mrs Jones in a brown Huffer t-shirt, jeans, and neatly tied-back blonde hair, Danny, and Oscar decorating a tall Christmas tree together beside sunny windows in their minimalist New Zealand brick house.',
       caption: 'Fig. 7 — The Jones family hangs fairy lights, baubles, and tinsel as their minimalist brick house officially surrenders to Christmas.',
       figureNumber: 'Fig. 7',
       aspect: '16:9',
@@ -642,8 +642,8 @@ export const BOOK2_CHAPTERS: Chapter[] = [
     readingTimeMinutes: 3,
     pullQuote: 'Every benchtop disappeared beneath mixing bowls, icing bags, pineapple rings, and the unmistakable smell of warm cinnamon and wood-fired garlic bread.',
     illustration: {
-      src: '/src/assets/images/bk2_ch18_kitchen_huffer_fix_1798485407261.jpg',
-      alt: 'The Jones family—with Mrs Jones wearing a brown Huffer t-shirt and jeans—baking Christmas cookies, icing treats, glazing ham with pineapple rings, and preparing wood-fired garlic bread in their sunny minimalist kitchen.',
+      src: '/src/assets/images/bk2_kitchen_mrsj_tied_1798528144253.jpg',
+      alt: 'The Jones family—with Mrs Jones wearing a brown Huffer t-shirt, jeans, and neatly tied-back blonde hair—baking Christmas cookies, icing treats, glazing ham with pineapple rings, and preparing wood-fired garlic bread in their sunny minimalist kitchen.',
       caption: 'Fig. 11 — Christmas Eve in the kitchen: cookies, icing bags, pineapple-ring glazed ham, and wood-fired garlic bread fill the benchtop.',
       figureNumber: 'Fig. 11',
       aspect: '16:9',

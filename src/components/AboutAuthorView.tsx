@@ -13,7 +13,7 @@ const AUTHOR_PLAN_ITEMS = [
   { book: 'BOOK 2', note: '(XMAS Special) Published 26th December' },
   { book: 'BOOK 3', note: 'Complete 20/20 Chapters available' },
   { book: 'BOOK 4', note: 'Complete 20/20 Chapters available (Moonspire Intermediate)' },
-  { book: 'BOOK 5', note: 'Coming Soon!' },
+  { book: 'BOOK 5', note: '15/20 Chapters complete' },
   { book: 'BOOK 6', note: 'Coming Soon!' },
   { book: 'BOOK 7', note: 'Coming Soon!' },
 ];
